@@ -1,0 +1,897 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Tutor Track</title>
+<style>
+:root{--ink:#1b3044;--muted:#526978;--line:#d5e0e5;--accent:#126c70;--soft:#e3f2ef;--paper:#fff;--tint:#f4f8f8}
+*{box-sizing:border-box}body{margin:0;background:#e9eff1;color:var(--ink);font:16px/1.55 "Inter",-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;background:white;border:1px solid var(--line);border-radius:9px;color:var(--accent);padding:7px 12px;font-weight:600}button:hover{background:var(--soft)}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #78bfc3;outline-offset:2px}button:disabled{opacity:.55}
+#root{width:min(100%,480px);height:min(850px,100dvh);margin:max(0px,calc((100dvh - 850px)/2)) auto 0;background:var(--paper);display:flex;flex-direction:column;position:relative;border-radius:20px;overflow:hidden;box-shadow:0 12px 42px #25425217}h1,h2,h3,p{margin:0}h1{font-size:28px;letter-spacing:-.04em;padding:22px 22px 14px;background:white;border-bottom:1px solid var(--line)}h2{font-size:20px;margin:17px 0 10px}h3{font-size:17px;margin:12px 0 6px}p{margin:9px 0}main{flex:1;min-height:0;overflow:auto;padding:15px 20px 76px}nav{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:8px 8px max(8px,env(safe-area-inset-bottom));border-top:1px solid var(--line);background:white}nav button{border:none;border-radius:10px;color:var(--muted);padding:11px 3px;font-size:14px}button.on{background:var(--soft);color:#075e60}.float{position:absolute;bottom:76px;right:17px;border:none;border-radius:50%;background:var(--accent);color:white;width:44px;height:44px;box-shadow:0 4px 13px #183c4b32;padding:11px}.float:hover,.float.on{background:#09585d;color:white}.float svg{width:100%}
+.box,.entry{border:1px solid var(--line);border-radius:13px;background:var(--paper);padding:14px;margin:10px 0}.entry{display:flex;width:100%;align-items:center;gap:12px;text-align:left;color:var(--ink);min-height:68px}.entry span:last-child{margin-left:auto;color:var(--muted)}.avatar{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--soft);color:var(--accent);font-style:normal;font-weight:700;flex:none}.hint,small{color:var(--muted);font-size:14px}.entry small{font-weight:400}.row,.between,.month,.finance{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.between,.month{justify-content:space-between}.finance{margin:15px 0}.finance strong,.box strong{font-variant-numeric:tabular-nums}
+.field{display:grid;gap:5px;margin:12px 0;color:var(--ink);font-weight:550;font-size:14px}input,select,textarea{width:100%;border:1px solid #bdcdd1;border-radius:9px;padding:9px 11px;background:white;color:var(--ink);min-width:0;font-weight:400;font-size:16px}textarea{min-height:74px;resize:vertical}.center{text-align:right}.center button,.primary{background:var(--accent);color:white;border-color:var(--accent)}.center button:hover,.primary:hover{background:#0f595d}.err{color:#ac333b}.err:empty{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:5px}.chip{border-radius:30px;padding:3px 9px;font-size:14px;color:var(--muted);font-weight:500}.chip.on{border-color:#56a3a1}.results{border-top:1px solid var(--line);padding-top:14px}.results small{font-weight:500;float:right}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:2px}.grid small{padding:5px}.grid button{padding:5px 0;border:0;color:var(--ink);font-weight:500}.grid button.on{color:white;background:var(--accent)}.grid .booked{text-decoration:underline;text-underline-offset:3px}.month button,.plain{border:0}.badger{background:var(--soft);padding:3px 8px;border-radius:20px;color:#105f61;font-size:13px}.chatpanel{padding:0 1px}.chatpanel>h2{font-size:25px}.chatpanel .wrap{background:var(--tint);padding:8px 12px;border-radius:10px}.wrap{white-space:pre-wrap;overflow-wrap:anywhere}
+.auth{margin:auto 0;width:100%;overflow:auto;padding:28px clamp(24px,8vw,54px)}.wordmark{display:flex;justify-content:center;align-items:center;gap:10px;font-size:35px;letter-spacing:-1.9px;font-weight:750}.wordmark i{width:32px;height:34px;border-radius:9px;background:linear-gradient(90deg,#16918b 46%,transparent 46% 55%,#0c666c 55%);transform:skewY(-6deg)}.auth h1{padding:12px;text-align:center;border:0;font-size:22px}.auth form{margin:22px 0}.auth .primary{width:100%;margin:9px 0;padding:11px}.registerLine{display:flex;justify-content:center;gap:6px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:14px}.registerLine button{font-size:14px}.end{text-align:right}dialog{color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:18px;width:min(395px,92vw);max-height:85dvh}dialog h2{margin:0}dialog::backdrop{background:#18334566}#notice:not(:empty){position:fixed;bottom:15%;left:50%;transform:translateX(-50%);background:#1c3843;color:white;padding:8px 15px;border-radius:8px;z-index:5}
+@media(max-width:500px){#root{height:100dvh;border-radius:0;margin:0}main{padding-inline:17px}}
+.scope{text-align:center;color:var(--muted);font-size:14px}.float{touch-action:none;user-select:none}.windowRow{display:grid;grid-template-columns:1fr 1.3fr 1.3fr auto;gap:3px;margin:8px 0}.windowRow input,.windowRow select{padding:4px}
+.chatPage{display:flex;flex:1;min-height:0;flex-direction:column}.chatHeader{display:flex;align-items:center;gap:14px;padding:15px 18px;border-bottom:1px solid var(--line)}.chatHeader h1{padding:0;border:0;font-size:22px}.chatList{padding:8px 18px 18px}#chatLog{flex:1;min-height:0;overflow:auto;padding:12px 18px;background:var(--tint)}.bubble{width:fit-content;max-width:82%;padding:8px 13px;margin:7px 0 12px;border:1px solid var(--line);border-radius:14px;background:white}.bubble.outgoing{margin-left:auto;background:var(--soft);border-color:transparent}.bubble small{font-size:13px}.composer{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px;padding:10px 15px max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}.composer label{font-size:14px;color:var(--muted)}.composer textarea{display:block;resize:none;min-height:48px}.composer .err{grid-column:1/-1}
+.profileChoices{border:0;margin:14px 0;padding:0}.profileChoices legend{font-weight:600}.profileChoices label{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;margin:4px 5px 0 0;border:1px solid var(--line);border-radius:8px}.profileChoices input{width:auto;accent-color:var(--accent)}.matchTools{position:relative;margin:4px 0 10px}
+.matchSearch{position:relative;margin-right:108px}.matchSearch input{padding-left:36px;min-height:44px}.matchSearch span{position:absolute;left:13px;top:14px;width:12px;height:12px;border:1.6px solid var(--muted);border-radius:50%;pointer-events:none}.matchSearch span::after{content:"";position:absolute;bottom:-4px;right:-4px;width:5px;height:1.6px;background:var(--muted);transform:rotate(45deg)}
+.matchFilters summary{position:absolute;top:0;right:0;cursor:pointer;background:white;border:1px solid var(--line);border-radius:9px;color:var(--accent);padding:10px 11px;white-space:nowrap;font-size:14px;font-weight:600;min-height:44px}.matchFilters[open] summary{background:var(--soft)}
+.matchFilterOptions{display:grid;gap:12px;margin-top:8px;padding:12px;border:1px solid var(--line);border-radius:10px;background:white}
+.matchFilters:not([open]) .matchFilterOptions{display:none}.matchFilterGroup{margin:0;padding:0;border:0;min-width:0}.matchFilterGroup legend{padding:0 0 4px;font-size:14px;font-weight:600;color:var(--muted)}
+.matchFilterGroup .chip[aria-pressed="true"]{background:var(--soft);border-color:#56a3a1;color:var(--accent)}.matchSelected{align-items:center}.matchSelected .chip{background:var(--soft)}.clearFilters{padding:3px 5px;font-size:14px}
+@media(max-width:350px){.matchSearch{margin-right:98px}.matchSearch input{padding-left:28px}.matchSearch span{left:9px}.matchFilters summary{padding-inline:7px}.matchSearch input::placeholder{font-size:13px}}
+.matchRateFields{display:grid;grid-template-columns:1fr 1fr;gap:8px}.matchRateFields .field{margin:0}
+:root{--ink:#172f43;--muted:#506373;--accent:#136962;--soft:#def1e7;--tint:#f1f5f3}
+body{background:linear-gradient(135deg,#e2eeea,#f6f3ec 62%,#e6eaf4)}
+#root{background:#f8faf8;box-shadow:0 20px 70px #253d481c}
+.appHeader{flex:none;background:linear-gradient(112deg,#14394a,#185a59 72%,#316c63);color:white;padding:16px 22px}
+.brandLine{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px}.brandLine b{letter-spacing:.035em;color:#b5edcf}.brandLine span{color:#e1f0e8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.appHeader h1{background:none;color:inherit;border:0;padding:6px 0 0;font-size:27px}
+.matchGrid{display:grid;gap:12px}.matchCard{min-width:0;display:grid;align-content:start;gap:7px;width:100%;padding:15px 17px;text-align:left;background:white;border-radius:15px;color:var(--ink);box-shadow:0 2px 5px #233e4508}
+.matchCard:hover{background:white;border-color:#72a899;box-shadow:0 4px 12px #25454112}.personLine{display:flex;align-items:center;gap:9px}.personLine small{margin-left:auto;text-align:right;font-size:12px}.avatar{background:#e0f0e9;color:#236456}.matchCard:nth-child(3n+2) .avatar{background:#e8e8f7;color:#584885}.matchCard:nth-child(3n) .avatar{background:#f8ead8;color:#86531d}
+.cardTitle{font-size:17px;line-height:1.45;overflow-wrap:anywhere}.cardMeta{color:var(--muted);font-size:14px;font-weight:450}.cardFoot{border-top:1px solid #e4ebe7;padding-top:8px;display:flex;align-items:baseline;gap:8px;color:#185c51}.cardFoot>span{font-size:12px;flex:none}.cardFoot b{font-size:14px}
+.results{border:0;padding-top:2px}.results small{padding:2px 9px;background:#e6edea;border-radius:20px}.invitations{padding:0 12px 3px;background:#fff1db;border-radius:14px;display:flow-root}.billState{border-left:4px solid;padding-left:9px}.billState.due{color:#8b481d}.billState.reported{color:#564489}.billState.paid{color:#196253}.badger{background:#e9e8f7;color:#50467a}
+.grid .booked{background:#e9e6f5;color:#55468a}.grid button.on{background:var(--accent);color:white}nav button.on{background:#174f51;color:white}.float{width:48px;height:48px;background:#185b60}.profileChoices label:has(:checked){background:#e6f3ea;border-color:#77ac90}.box h3:first-child{margin-top:0}dl{margin-bottom:0}dt{color:var(--muted);font-size:13px}dd{margin:0 0 9px}.chatHeader{background:#e3f0e9}.chatHeader h1{background:transparent}.outgoing{border-bottom-right-radius:3px}.incoming{border-bottom-left-radius:3px}.auth{max-width:460px;align-self:center}.auth h1{background:transparent}
+
+
+.countBadge{display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;padding:0 4px;border-radius:12px;background:#a42f4f;color:white;font-size:11px;font-weight:750;line-height:1}
+.countBadge[hidden]{display:none}.filterCount{background:#185b60;margin-left:1px}.matchSearch{margin-right:123px}
+nav button{display:grid;justify-items:center;align-content:center;gap:3px;line-height:1.2;min-height:56px;padding:6px 1px}
+.navIcon{position:relative;display:block;width:24px;height:24px}.navIcon svg{display:block;width:100%;height:100%}.navBadge{position:absolute;top:-3px;left:16px;border:1px solid white}.float{z-index:2;bottom:86px;cursor:grab}.float.dragging{cursor:grabbing;box-shadow:0 7px 20px #173b4266}
+.sortBar{display:flex;justify-content:flex-end;margin:7px 0;color:var(--muted);font-size:13px}.sortBar select{width:auto;font-size:14px;padding:5px 8px}
+.todayJump{margin:5px 0 8px;padding:4px 11px;background:var(--soft)}.grid button{position:relative;min-height:37px;padding-bottom:11px}
+.grid .booked{text-decoration:none}.grid .booked::after{content:"";position:absolute;bottom:4px;left:50%;width:5px;height:5px;border-radius:50%;transform:translateX(-50%);background:currentColor}
+.billMetrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}.billMetrics>div{padding:9px;border-radius:10px;background:white;border:1px solid var(--line)}.billMetrics strong{display:block;overflow-wrap:anywhere;font-size:clamp(13px,3.7vw,19px);font-variant-numeric:tabular-nums}.billMetrics .due{background:#fff1db;color:#8b481d}.billMetrics .reported{background:#efebfa;color:#564489}.billMetrics .paid{background:#e6f3ea;color:#196253}
+.modalHeader{position:sticky;top:-18px;z-index:1;margin:-18px -18px 10px;padding:14px 18px;background:var(--paper);border-bottom:1px solid var(--line)}.modalHeader h2{flex:1;min-width:0;overflow-wrap:anywhere}.modalHeader button{flex:none}.copyCode{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chatEntry .chatPreview{min-width:0;flex:1;display:grid}.chatPreview small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chatEntry time,.bubbleMeta time{font-size:12px;color:var(--muted);white-space:nowrap}.chatEntry time{align-self:flex-start}
+.bubbleMeta{display:flex;align-items:baseline;gap:10px;justify-content:space-between}.composer small{font-size:11px}.composer button{align-self:center}
+@media(max-width:350px){.matchSearch{margin-right:112px}.chatEntry time{font-size:11px}}
+
+body.previewMode{display:flex;flex-direction:column;height:100dvh;min-height:0}
+.previewToolbar{flex:none;width:100%;padding:6px 12px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:7px;background:var(--paper);border-bottom:1px solid var(--line);font-size:14px}
+.previewToolbar span{color:var(--muted);margin-right:4px}.previewToolbar button[aria-pressed="true"]{background:var(--soft);border-color:#76a59b}
+.previewMode #root{flex:1 1 750px;min-height:0;height:auto;max-height:750px;margin:auto}
+@media(max-width:500px){.previewMode #root{max-height:none;margin:0 auto}}
+.float .countBadge{position:absolute;top:-5px;right:-5px;border:1px solid white}.chatEntry .countBadge{margin-left:6px;align-self:center}
+
+.w2mBar{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:8px 0}
+.w2mLegend{display:flex;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--muted);margin:6px 0}
+.w2mLegend span{display:inline-flex;align-items:center;gap:4px}
+.w2mLegend i{width:12px;height:12px;border-radius:3px;display:inline-block;border:1px solid var(--line)}
+.w2mGrid{display:grid;grid-template-columns:44px repeat(4,1fr);gap:2px;user-select:none;touch-action:none;margin:8px 0}
+.w2mHead{font-size:12px;text-align:center;font-weight:600;padding:4px 2px;background:var(--tint);border-radius:6px}
+.w2mTime{font-size:11px;color:var(--muted);text-align:right;padding:4px 4px 4px 0}
+.w2mCell{height:26px;border-radius:5px;border:1px solid var(--line);background:#fff;cursor:pointer;padding:0;font-size:11px}
+.w2mCell.busy{background:#e6ecee;border-color:#d4dde0;cursor:not-allowed;opacity:.55}
+.w2mCell.mine{background:#bfe7d9;border-color:#5ea892}
+.w2mCell.peer{background:#e5e1f7;border-color:#9a8fd1}
+.w2mCell.both{background:#136962;border-color:#0d4d48;color:#fff;font-weight:700}
+
+/* Polished micro-interactions, bill stepper & system chat card */
+.box,.entry{transition:transform .16s ease,box-shadow .18s ease,border-color .18s ease}
+.entry:hover{transform:translateY(-1px);box-shadow:0 4px 12px #25454112;border-color:#8cb8ad}
+button{transition:background-color .15s ease,transform .12s ease,box-shadow .15s ease}
+button:active:not(:disabled){transform:scale(.98)}
+.countBadge{animation:badgePop .22s cubic-bezier(.2,1.4,.4,1)}
+@keyframes badgePop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+.billStepper{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 12px;padding:8px;border-radius:11px;background:var(--tint);border:1px solid var(--line)}
+.billStep{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);font-weight:500}
+.billStep i{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700;border:1.5px solid #b5c6cb;background:#fff;color:var(--muted);flex:none}
+.billStep.done{color:var(--accent);font-weight:650}
+.billStep.done i{background:var(--soft);border-color:var(--accent);color:var(--accent)}
+.billStep.active{color:var(--ink);font-weight:700}
+.billStep.active i{background:var(--accent);border-color:var(--accent);color:#fff}
+.sysCard{width:100%;max-width:92%;margin:10px auto;padding:12px 14px;border-radius:14px;background:#fff;border:1.5px solid #7fb4a8;box-shadow:0 4px 14px #184a4514}
+.sysCardHead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;font-size:13px;color:var(--accent);font-weight:700}
+.sysCardBody{font-size:14px;line-height:1.55;white-space:pre-wrap;color:var(--ink)}
+.sysCardFoot{margin-top:9px;padding-top:8px;border-top:1px dashed var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}
+
+@media(min-width:820px){
+ #root{width:min(94vw,1080px);height:min(880px,94dvh);margin:auto;border-radius:22px}
+ .previewMode #root{max-height:840px}
+ main{padding:20px 32px 84px}
+ .appHeader{padding:18px 32px}
+ .matchGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+ .calendarLayout{display:grid;grid-template-columns:minmax(320px,380px) minmax(0,1fr);gap:22px;align-items:start}
+ .calendarLayout>.box{margin-top:0}
+ .chatPage .chatList,.chatPage #chatLog{padding-inline:32px}
+ .composer{padding-inline:32px}
+ nav{max-width:640px;margin:0 auto;width:100%;border-top:1px solid var(--line);border-radius:16px 16px 0 0}
+}
+@media(min-width:1160px){
+ .matchGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+</style><body class="previewMode"><aside class="previewToolbar" aria-label="選擇示範身分"><span>範例預覽</span><button type="button" data-preview-role="t" aria-pressed="false" onclick="tourRole('t')">老師端</button><button type="button" data-preview-role="s" aria-pressed="false" onclick="tourRole('s')">學生／家長端</button><button type="button" data-preview-role="a" aria-pressed="false" onclick="tourRole('a')">平台管理者端</button></aside><div id="root"></div><dialog id="modal"></dialog><output id="notice" role="status"></output><script>(function tour(){
+ const users=[],profiles={};
+ function sample(id,name,role,subject,level,district,mode,day,time,rate,bio){
+  users.push({id,name,role,subject,rate,bio});
+  profiles[id]={level,place:'台北市',district,mode,day,time,year:role==='teacher'?'大三':({國小:'小四',國中:'國二',高中:'高二'}[level]||''),duration:'1.5'};
+ }
+ sample('t','王老師','teacher','英文','國中','文山區','實體','Sat','早上',500,'用短篇故事練閱讀，每週整理容易混淆的句型。');
+ sample('u','林老師','teacher','數學','高中','大安區','線上','Wed','晚上',700,'用圖像拆解函數題，帶學生練習寫出推導過程。');
+ sample('t3','許老師','teacher','數學','國中','松山區','線上','Tue','晚上',600,'從錯題整理找出觀念斷點，熟悉一次函數與幾何。');
+ sample('t4','陳老師','teacher','國文','國中','中正區','實體','Sun','下午',550,'從段落大意練到短文寫作，逐段討論如何修改。');
+ sample('t5','張老師','teacher','英文','國小','中山區','實體','Fri','下午',450,'用繪本和角色扮演練自然發音與日常對話。');
+ sample('t6','黃老師','teacher','物理','高中','內湖區','線上','Thu','晚上',850,'帶學生畫受力圖，再從圖推導運動方程式。');
+ sample('t7','吳老師','teacher','生物','高中','士林區','實體','Mon','晚上',750,'以圖解和實驗題連結遺傳與細胞分裂。');
+ sample('t8','蔡老師','teacher','歷史','國中','北投區','線上','Sat','下午',550,'用時間軸整理事件，練習從史料中找證據。');
+ sample('s','王同學','student','英文','國中','文山區','實體','Sat','早上',500,'閱讀時常逐字翻譯，想練習抓出主旨。');
+ sample('v','林同學','student','數學','高中','大安區','線上','Wed','晚上',700,'希望能獨立解出二次函數的應用題。');
+ sample('s3','周同學','student','英文','國中','信義區','實體','Sat','下午',550,'平常能聽懂對話，想加強英文句子的時態。');
+ sample('s4','劉同學','student','英文','國中','松山區','線上','Tue','晚上',500,'想學會分段閱讀長文，減少考試猜答案的情況。');
+ sample('s5','徐同學','student','數學','國小','大同區','實體','Fri','下午',450,'想把分數加減學熟，讀懂生活情境題。');
+ sample('s6','李同學','student','物理','高中','內湖區','線上','Thu','晚上',800,'會背公式，但遇到斜面題時不確定該怎麼畫圖。');
+ sample('s7','楊同學','student','國文','國中','萬華區','線上','Sun','早上',550,'希望改善作文開頭，也想讓段落之間更連貫。');
+ sample('s8','鄭同學','student','化學','高中','南港區','實體','Mon','晚上',750,'想釐清莫耳數與濃度換算，準備校內段考。');
+ const campuses=['國立政治大學','國立臺灣大學','國立臺灣師範大學','臺北市立大學'];
+ users.forEach((u,i)=>Object.assign(profiles[u.id],{school:u.role==='teacher'||i%2===0?campuses[i%campuses.length]:'',resumeTag:['課業輔導','考試準備','概念加強','超前學習'][i%4],urgency:['本週開始','兩週內','時間彈性'][i%3]}));
+ users.forEach((u,i)=>{
+  const d=profiles[u.id];
+  Object.assign(d,{frequency:i%3===1?'每兩週':'每週',trial:i%2?'可討論':'付費試教'});
+  if(u.role==='teacher')Object.assign(d,{experience:i%2?'3～5 年':'1～2 年',cases:'曾帶過'+d.level+u.subject+'個別指導與考前複習。',materials:'依學校教材進度搭配自編練習。'});
+  else d.progressNote='目前以學校'+u.subject+'課本為主，希望老師先一起看最近的作業和錯題。';
+ });
+ Object.assign(profiles.s,{headline:'希望讀懂英文長文，練習抓段落主旨',directions:['課業輔導','概念加強']});
+ Object.assign(profiles.t,{headline:'用短篇故事學英文，從閱讀帶到寫作',directions:['課業輔導','概念加強'],levels:['國小','國中','高中'],subjects:['英文','國文'],levelRates:{國小:450,國中:600,高中:750},payInfo:'範例：銀行代碼 013／帳號 1234-5678-9012'});
+ const pairs=[['p','t','s'],['p2','t','s3'],['p3','t','s4'],['p4','t3','s'],['p5','t4','s']].map(([id,teacher,student])=>({id,teacher,student,status:'active',sender:student}));
+ pairs.push({id:'pending-student',teacher:'t',student:'s8',status:'pending',sender:'s8'},
+  {id:'pending-teacher',teacher:'t8',student:'s',status:'pending',sender:'t8'});
+ const day=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'});
+ const lessons=[{id:'l',pair:'p',start:day+'T19:00',end:day+'T20:00',title:'國中英文',fee:500,paid:0,note:'閱讀理解',homework:'完成第三單元',feedback:''}],messages=[],makeups=[];
+ const windows=Object.fromEntries(users.filter(u=>u.role==='teacher').map(u=>[u.id,[1,2,3,4,5,6].map(day=>({day,from:'09:00',to:'21:00'}))]));
+ const reviews=[],decisions={};
+ const relativeDay=n=>new Date(Date.parse(day+'T00:00:00Z')+n*86400000).toISOString().slice(0,10);
+ lessons.push({id:'demo-next',pair:'p',start:relativeDay(2)+'T17:00',end:relativeDay(2)+'T18:00',title:'英文閱讀',fee:500,paid:0},
+ {id:'demo-last',pair:'p',start:relativeDay(-1)+'T17:00',end:relativeDay(-1)+'T18:00',title:'英文句型',fee:500,note:'練習比較句型',homework:'完成五句改寫',teacherFeedback:'句型掌握得不錯，下次多練習用比較級造句。',kind:'attended',minutes:60,hourly:500,amount:500,billing:'due'});
+ const sampleMessages=[
+  ['p','s','老師您好，我讀長篇英文時容易逐句翻譯，想練習更快找到主旨。'],
+  ['p','t','可以！下次先用一篇短文練抓段落重點，你也可以帶最近的考卷來。'],
+  ['p','s','好，我會帶上次段考的閱讀題，謝謝老師！'],
+  ['pending-student','s8','老師您好，我有看到您的履歷，想先諮詢上課方式與可配合時段，方便聊聊嗎？'],
+  ['pending-teacher','t8','王同學你好，我可以用時間軸帶你整理歷史事件。你目前上到哪個單元？']
+ ];
+ for(const [index,[pair,sender,body]] of sampleMessages.entries()){
+  messages.push({pair,sender,body,created:new Date(Date.parse(day+'T09:10:00+08:00')+index*60000).toISOString()});
+ }
+ const makeupOffset=new Date(relativeDay(3)+'T12:00:00Z').getUTCDay()===0?4:3;
+ const makeupStart=relativeDay(makeupOffset)+'T18:00';
+ lessons.push({id:'demo-unmarked',pair:'p2',start:relativeDay(-4)+'T16:00',end:relativeDay(-4)+'T17:30',title:'英文單字與文法',fee:900},
+  {id:'demo-leave',pair:'p',start:relativeDay(-2)+'T17:00',end:relativeDay(-2)+'T18:00',title:'英文作文',kind:'leave',fee:600},
+  {id:'demo-report',pair:'p',start:relativeDay(-3)+'T09:00',end:relativeDay(-3)+'T10:00',title:'英文閱讀測驗',kind:'attended',minutes:60,hourly:600,amount:600,billing:'reported',last5:'01234',fee:600});
+ makeups.push({lesson:'demo-leave',start:makeupStart,end:relativeDay(makeupOffset)+'T19:00',sender:'s',status:'pending',w2m:{s:[makeupStart,relativeDay(makeupOffset)+'T19:00',relativeDay(makeupOffset+1)+'T18:00']}});
+ let me=null;const response=(data,status=200)=>Response.json(data,{status});
+ window.tourRole=async id=>{
+ for(const button of document.querySelectorAll?.('[data-preview-role]')||[])button.setAttribute('aria-pressed',button.dataset.previewRole===id);
+ me=id==='a'?{id:'a',name:'平台管理員',role:'admin'}:users.find(u=>u.id===id);if(modal.open)modal.close();stopChat();room='';page='match';signup='';date=taipeiToday();month=date.slice(0,7);billingMonth=month;filters.clear();keyword='';feeSort='';rateBounds={min:'',max:''};await sync()};
+ window.fetch=async(url,options={})=>{
+ const a=url.replace('/api/',''),b=JSON.parse(options.body||'{}');if(a==='logout'){me=null;return response({})}
+ if(a==='login'){
+  const acc=(b.login||'').trim().toLowerCase();
+  const u=users.find(x=>x.id===acc||(x.login&&x.login.toLowerCase()===acc)||x.name===b.login?.trim());
+  if(!u)return response({error:'找不到此帳號（範例可輸入 t 或 s，或點下方註冊新帳號）'},400);
+  if(u.password&&b.password!==u.password)return response({error:'密碼不正確'},400);
+  me=u;for(const button of document.querySelectorAll?.('[data-preview-role]')||[])button.setAttribute('aria-pressed',button.dataset.previewRole===me.id);
+  return response({ok:true});
+ }
+ if(a==='register'){
+  const name=(b.name||'').trim(),loginId=(b.login||'').trim(),pw=b.password||'';
+  if(!name||loginId.length<3||pw.length<8)return response({error:'請確認姓名、帳號（至少 3 碼）與密碼（至少 8 碼）'},400);
+  if(users.some(x=>x.id===loginId||(x.login&&x.login.toLowerCase()===loginId.toLowerCase())))return response({error:'此帳號已被使用，請換一個帳號名稱'},400);
+  const newUser={id:loginId,login:loginId,password:pw,name,role:b.role==='teacher'?'teacher':'student',subject:'',rate:500,bio:''};
+  users.unshift(newUser);
+  profiles[loginId]={place:'台北市',district:'',mode:'',day:'',time:'',level:'',year:'',duration:'1.5',listing:'暫停媒合',incomplete:true};
+  if(newUser.role==='teacher')windows[loginId]=[1,2,3,4,5,6].map(day=>({day,from:'09:00',to:'21:00'}));
+  me=newUser;for(const button of document.querySelectorAll?.('[data-preview-role]')||[])button.setAttribute('aria-pressed','false');
+  return response({ok:true});
+ }
+ if(!me)return response({error:'請先選擇預覽身份'},401);
+ const owner=me.id;
+ const myPairs=pairs.filter(p=>[p.teacher,p.student].includes(owner)),ids=myPairs.map(p=>p.id),ls=lessons.filter(l=>ids.includes(l.pair));
+ if(decisions[owner]==='suspended')return response({error:'帳號已暫停使用'},403);
+ if(a==='state')return response({me,decision:decisions[owner]||'',reviewReason:reviews.find(r=>r.userId===owner)?.reason||'',admin:owner==='a',windows:windows[owner]||[],profiles:Object.fromEntries(Object.entries(profiles).filter(([id,d])=>id===owner||d.listing!=='暫停媒合')),pairs:myPairs.map(p=>{const u=users.find(v=>v.id===(p.teacher===owner?p.student:p.teacher));return {...p,name:u.name,subject:u.subject}}),peers:users.filter(u=>isTaipei(profiles[u.id]?.place)&&profiles[u.id]?.listing!=='暫停媒合'&&(u.role==='teacher')!==(me.role==='teacher')&&!['suspended','revision'].includes(decisions[u.id])),lessons:ls,messages:messages.filter(m=>ids.includes(m.pair)),makeups:makeups.filter(m=>ls.some(l=>l.id===m.lesson))});
+ const l=ls.find(l=>l.id===b.lesson),p=pairs.find(p=>p.id===b.pair);
+ if(a==='reviews'&&owner==='a')return response({accounts:users.map(u=>({...u,decision:decisions[u.id]})),history:reviews});
+ if(a==='review'&&owner==='a'){if(!b.reason||b.user===owner)return response({error:'請確認處理對象與原因'},400);decisions[b.user]=b.decision;reviews.unshift({userId:b.user,name:users.find(u=>u.id===b.user).name,at:new Date().toISOString(),reason:b.reason})}
+ if(a==='windows'){if(b.windows.some(w=>!w.from||w.from>=w.to))return response({error:'請確認時間範圍'},400);windows[owner]=b.windows}
+ if(a==='leave'){if(!l||l.kind||Date.parse(l.end+'+08:00')<=Date.now())return response({error:'此課程無法請假'},409);Object.assign(l,{kind:'leave',leaveBy:owner})}
+ if(a==='attend'){
+ if(!l||me.role!=='teacher'||l.kind==='leave'||(l.billing&&l.billing!=='due')||Date.parse(l.start+'+08:00')>Date.now())return response({error:'無法登記此課程'},409);
+ const minutes=b.kind==='absent'?0:b.minutes;if(!Number.isInteger(minutes)||minutes<0||minutes>1440||(!minutes&&b.kind==='attended')||!Number.isInteger(b.rate)||b.rate<0)return response({error:'請確認實上時間與費率'},400);
+ Object.assign(l,{kind:b.kind,minutes,hourly:b.rate,amount:Math.round(minutes*b.rate/60),billing:'due'})
+ }
+ if(['monthReport','monthRemind','monthConfirm','monthReject'].includes(a)){
+ const lines=ls.filter(v=>v.pair===b.pair&&v.start.startsWith(b.month)&&v.kind==='attended'&&v.billing===(['monthConfirm','monthReject'].includes(a)?'reported':'due'));
+ if(!lines.length||((a==='monthReport')===(me.role==='teacher')))return response({error:'無可處理的帳款'},409);
+ if(a==='monthReport'&&!/^\d{5}$/.test(b.last5||''))return response({error:'請輸入匯款帳號後五碼'},400);
+ if(a==='monthRemind'){
+  if(b.payInfo){if(!profiles[owner])profiles[owner]={};profiles[owner].payInfo=b.payInfo.trim()}
+  const total=lines.reduce((n,x)=>n+Number(x.amount||0),0);
+  messages.push({pair:b.pair,sender:owner,kind:'bill_remind',month:b.month,amount:total,count:lines.length,payInfo:profiles[owner]?.payInfo||'請洽詢老師',body:'【繳費提醒】'+b.month+' 月份課程共 '+lines.length+' 堂，應繳學費 NT$ '+total.toLocaleString('zh-TW')+'。\n匯款資訊：'+(profiles[owner]?.payInfo||'請洽詢老師'),created:new Date().toISOString()});
+ }
+ for(const v of lines){if(a==='monthConfirm')v.billing='paid';else if(a==='monthReport')Object.assign(v,{billing:'reported',last5:b.last5,rejected:''});else if(a==='monthReject')Object.assign(v,{billing:'due',last5:'',rejected:b.reason});else v.reminder=new Date().toISOString()}
+ }
+ const available=(start,end)=>start.slice(0,10)===end.slice(0,10)&&(windows[p.teacher]||[]).some(w=>w.day===new Date(start+'Z').getUTCDay()&&start.slice(11)>=w.from&&end.slice(11)<=w.to);
+ const conflict=(start,end)=>lessons.some(k=>{const q=pairs.find(i=>i.id===k.pair);return k.id!==l.id&&k.kind!=='leave'&&(q.teacher===p.teacher||q.student===p.student)&&k.start<end&&k.end>start});
+ if(a==='slots'){
+ const duration=Date.parse(l.end+'Z')-Date.parse(l.start+'Z'),slots=[];
+ const busy=lessons.filter(k=>{const q=pairs.find(i=>i.id===k.pair);return k.id!==l.id&&(q.teacher===p.teacher||q.student===p.student)});
+ for(let half=0;half<48;half++){
+ const start=b.day+'T'+String(Math.floor(half/2)).padStart(2,'0')+':'+(half%2?'30':'00');
+ const end=new Date(Date.parse(start+'Z')+duration).toISOString().slice(0,16);
+ if(start!==l.start&&Date.parse(start+'+08:00')>Date.now()&&available(start,end)&&!conflict(start,end))slots.push(start)}
+ return response({slots})
+ }
+ if(a==='profile'){if(!isTaipei(b.place)||!taipeiDistricts.includes(b.district))return response({error:'請選擇台北市的行政區'},400);Object.assign(me,{name:b.name,subject:b.subject,bio:b.bio,rate:b.rate});profiles[me.id]={...b,incomplete:false}}
+ if(a==='invite'){
+  const u=users.find(u=>u.id===b.peer);
+  if(!u||u.role===me.role||profiles[u.id]?.listing==='暫停媒合'||['suspended','revision'].includes(decisions[u.id]))return response({error:'邀請碼無效或對方帳號未開放'},400);
+  const existing=myPairs.find(p=>p.teacher===u.id||p.student===u.id);
+  if(existing){
+   if(b.byCode&&existing.status==='pending')existing.status='active';
+  }else{
+   pairs.push({id:crypto.randomUUID(),teacher:me.role==='teacher'?me.id:u.id,student:me.role==='student'?me.id:u.id,sender:me.id,status:b.byCode?'active':'pending'});
+  }
+ }
+ if(a==='accept')p.status='active';if(a==='decline')pairs.splice(pairs.indexOf(p),1);
+ if(a==='lesson'){
+ let dates;try{dates=lessonDates(b.start.slice(0,10),b.frequency,b.count)}catch(e){return response({error:e.message},400)}
+ const rows=dates.map(day=>({...b,id:crypto.randomUUID(),start:day+b.start.slice(10),end:day+b.end.slice(10),paid:0}));
+ const occupied=lessons.filter(k=>{const q=pairs.find(x=>x.id===k.pair);return k.kind!=='leave'&&(q.teacher===p.teacher||q.student===p.student)});
+ if(b.start>=b.end||rows.some(n=>occupied.some(k=>k.start<n.end&&k.end>n.start)))return response({error:'上課時間有誤或衝堂，整批未建立。'},409);
+ lessons.push(...rows)
+ }
+ if(a==='payment')l.paid=Number(b.paid);if(a==='feedback')l.feedback=b.body;if(a==='note')Object.assign(l,{note:b.body,homework:b.homework,teacherFeedback:b.teacherFeedback});
+ if(a==='message')messages.push({...b,sender:me.id,created:new Date().toISOString()});
+ if(a==='makeupW2m'){
+ if(l.kind!=='leave')return response({error:'此課程目前不需補課'},409);
+ let q=makeups.find(m=>m.lesson===l.id);
+ if(!q){q={lesson:l.id,start:b.slots?.[0]||'',end:'',sender:owner,status:'pending',w2m:{}};makeups.push(q)}
+ if(!q.w2m)q.w2m={};
+ q.w2m[owner]=Array.isArray(b.slots)?b.slots:[];
+ if(q.w2m[owner].length){
+  q.sender=owner;q.start=q.w2m[owner][0];
+  q.end=new Date(Date.parse(q.start+'Z')+Date.parse(l.end+'Z')-Date.parse(l.start+'Z')).toISOString().slice(0,16);
+ }
+}
+ if(a==='makeup'){const end=new Date(Date.parse(b.start+'Z')+Date.parse(l.end+'Z')-Date.parse(l.start+'Z')).toISOString().slice(0,16);if(l.kind!=='leave'||conflict(b.start,end)||Date.parse(b.start+'+08:00')<=Date.now())return response({error:'此時段與課表衝堂或已過期'},409);const old=makeups.find(m=>m.lesson===l.id),q={lesson:l.id,start:b.start,end,sender:owner,status:'confirmed'};if(old)Object.assign(old,q);else makeups.push(q);Object.assign(l,{start:b.start,end,kind:null});messages.push({pair:l.pair,sender:owner,kind:'makeup_done',title:l.title,slot:b.start.replace('T',' ')+' ～ '+end.slice(11),body:'【補課已確認】'+l.title+' 已排定於 '+b.start.replace('T',' ')+' ～ '+end.slice(11)+'，並同步更新至雙方行事曆。',created:new Date().toISOString()})}
+ if(a==='confirmMakeup'){const q=makeups.find(m=>m.lesson===l.id);if(!q||q.sender===owner||q.status!=='pending'||conflict(q.start,q.end)||Date.parse(q.start+'+08:00')<=Date.now())return response({error:'此補課時段無法確認'},409);Object.assign(l,{start:q.start,end:q.end,kind:null});q.status='confirmed'}
+ return response({ok:true})
+ }
+})();
+const taipeiDistricts=['中正區','大同區','中山區','松山區','大安區','萬華區','信義區','士林區','北投區','內湖區','南港區','文山區'];
+const isTaipei=city=>['台北','台北市','臺北','臺北市'].includes(city);
+const gradeMap={國小:['小一','小二','小三','小四','小五','小六'],國中:['國一','國二','國三'],高中:['高一','高二','高三']};
+
+function lessonDates(day, frequency = 'once', count = 1) {
+ const first = new Date(day + 'T00:00:00Z');
+ if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !Number.isFinite(first.getTime()) || first.toISOString().slice(0,10) !== day)
+  throw new Error('請選擇有效的開始日期');
+ if (!['once','weekly','biweekly','monthly'].includes(frequency))
+  throw new Error('請選擇排課頻率');
+ if (!Number.isInteger(count) || count < 1 || count > 52 || (frequency === 'once' && count !== 1))
+  throw new Error('請確認總堂數（1 至 52 堂）');
+ return Array.from({length:count}, (_, index) => {
+  const next = new Date(first);
+  if (frequency === 'monthly') {
+   next.setUTCDate(1);
+   next.setUTCMonth(next.getUTCMonth() + index);
+   const last = new Date(next);
+   last.setUTCMonth(last.getUTCMonth() + 1, 0);
+   next.setUTCDate(Math.min(first.getUTCDate(), last.getUTCDate()));
+  } else {
+   next.setUTCDate(first.getUTCDate() + index * (frequency === 'biweekly' ? 14 : 7));
+  }
+  if(next.getUTCFullYear()>9999) throw new Error('排課日期超出範圍');
+  return next.toISOString().slice(0,10);
+ });
+}
+const $=s=>document.querySelector(s),root=$('#root'),modal=$('#modal');
+const h=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const btn=(label,a,id='',cls='')=>'<button type="button" data-act="'+a+'" data-id="'+h(id)+'" class="'+cls+'">'+h(label)+'</button>';
+const input=(n,label,v='',type='text',attrs='required')=>'<label class="field">'+label+'<input name="'+n+'" type="'+type+'" value="'+h(v)+'" '+attrs+'></label>';
+const opts=items=>items.map(x=>'<option value="'+h(x[0])+'">'+h(x[1])+'</option>').join('');
+function select(n,label,items,v=''){return '<label class="field">'+label+'<select name="'+n+'">'+items.map(i=>'<option '+(v===i?'selected':'')+'>'+h(i)+'</option>').join('')+'</select></label>'}
+const area=(n,label,v='')=>'<label class="field">'+label+'<textarea name="'+n+'" maxlength="500">'+h(v)+'</textarea></label>';
+const form=(a,body,submit,attrs='')=>'<form data-form="'+a+'" '+attrs+'>'+body+'<div class="center"><button>'+submit+'</button></div><p class="err" role="alert"></p></form>';
+const box=s=>'<section class="box">'+s+'</section>',hint=s=>'<p class="hint">'+h(s)+'</p>',money=n=>'NT$ '+Number(n).toLocaleString('zh-TW');
+const today=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+const taipeiToday=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei'}).format(new Date());
+let state,page='match',date=taipeiToday(),month=date.slice(0,7),billingMonth=month,signup='',room='',filters=new Set(),keyword='',feeSort='',rateBounds={min:'',max:''},timer;
+const weekdayLabels=new Map([['Mon','星期一'],['Tue','星期二'],['Wed','星期三'],['Thu','星期四'],['Fri','星期五'],['Sat','星期六'],['Sun','星期日']]);
+const groups=[['國小','國中','高中'],['國文','英文','數學','物理','化學','生物','歷史','地理','公民','其他'],[...weekdayLabels.values()],taipeiDistricts,['實體','線上'],['早上','下午','晚上'],['本週開始','兩週內','時間彈性'],['課業輔導','考試準備','概念加強','超前學習']];
+const isParent=()=>state.me.role==='parent';
+const teach=()=>state.me.role==='teacher',ps=()=>state.pairs.filter(p=>p.status==='active'),pair=id=>state.pairs.find(p=>p.id===id),lesson=id=>state.lessons.find(l=>l.id===id),person=p=>p.teacher===state.me.id?p.student:p.teacher,meprof=()=>state.profiles[state.me.id]||{};
+async function api(path,b){const r=await fetch('/api/'+path,b?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}:{}),v=await r.json();if(!r.ok)throw Object.assign(Error(v.error),{status:r.status});return v}
+function toast(v){$('#notice').textContent=v;clearTimeout(timer);timer=setTimeout(()=>$('#notice').textContent='',2600)}
+modal.setAttribute?.('aria-labelledby','modal-title');
+function popup(title,body){modal.innerHTML='<div class="between modalHeader"><h2 id="modal-title">'+h(title)+'</h2>'+btn('關閉','close')+'</div>'+body;if(!modal.open)modal.showModal();modal.scrollTop=0}
+let backdropPress=false;
+function hitBackdrop(e){
+ const r=modal.getBoundingClientRect();
+ return e.target===modal&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom);
+}
+modal.addEventListener('pointerdown',e=>{backdropPress=hitBackdrop(e)});
+modal.addEventListener('click',e=>{if(backdropPress&&hitBackdrop(e))modal.close();backdropPress=false});
+function login(){root.innerHTML=signup?'<main><h2>註冊新帳號 · '+({teacher:'老師',student:'學生／家長'}[signup])+'</h2>'+(signup==='student'?hint('每位學生一個帳號，學生與家長共用。'):'')+form('register',input('name',signup==='student'?'學生姓名':'老師姓名')+input('login','帳號','','text','required minlength="3"')+input('password','密碼','','password','required minlength="8" placeholder="至少 8 個字元"'),'下一步')+btn('返回登入','backLogin')+'</main>':'<section class="auth"><div class="wordmark"><i aria-hidden="true"></i>TutorTrack</div><p class="scope">台北市家教媒合 · 台北市大學合作規劃中</p><h1>登入</h1><form data-form="login">'+input('login','帳號','','text','required autocomplete="username"')+input('password','密碼','','password','required autocomplete="current-password"')+'<button class="primary">登入</button><p class="err" role="alert"></p></form><div class="registerLine">註冊新帳號？ '+btn('老師','signup','teacher')+btn('學生／家長','signup','student')+'</div></section>'}
+const profileDirections=d=>d.directions||[d.resumeTag].filter(Boolean);
+const profileLevels=d=>d.levels||[d.level].filter(Boolean);
+const profileSubjects=(u,d)=>d.subjects||[u.subject].filter(Boolean);
+function profileRates(u,d,levels=profileLevels(d)){
+ if(u.role!=='teacher'||!levels.length)return money(u.rate)+'／時';
+ return levels.map(level=>level+' '+money(d.levelRates?.[level]??u.rate)+'／時').join('、');
+}
+function choices(name,label,values,selected){
+ return '<fieldset class="profileChoices"><legend>'+label+'（可複選）</legend>'+values.map(value=>'<label><input type="checkbox" name="'+name+'" value="'+h(value)+'" '+(selected.includes(value)?'checked':'')+'>'+h(value)+'</label>').join('')+'</fieldset>';
+}
+function resume(){
+ const u=state.me,d=meprof(),t=teach();
+ const pick=(key,label,values)=>select(key,label,['',...values],d[key]||'');
+ const short=(key,label)=>input(key,label,d[key],'text','maxlength="60"');
+ const section=(title,body)=>box('<h3>'+title+'</h3>'+body);
+ const identity=input('name',t?'老師姓名或稱呼':'學生姓名或稱呼',u.name,'text','required maxlength="30"')+
+   (t?short('school','就讀或畢業大學')+short('dept','學系')+pick('year','就學狀態',['大一','大二','大三','大四','研究所','畢業']):
+   short('school','偏好的老師就讀大學（選填）'));
+ const levels=profileLevels(d),subjects=profileSubjects(u,d);
+ const subject=(t?choices('levels','可教年段',groups[0],levels)+choices('subjects','教授科目',[...new Set([...groups[1],...subjects])],subjects):pick('level','學生年段',groups[0])+select('year','學生年級',['',...(gradeMap[d.level]||[])],d.year||'')+select('subject','徵求科目',[...new Set([...subjects,...groups[1]])],u.subject))+choices('directions',t?'教學方向':'學習需求',groups[7],profileDirections(d));
+ const rates=input('rate',t?'基本時薪（元）':'每小時預算（元）',u.rate,'number','required min="0" max="1000000"')+(t?hint('勾選可教年段後即可設定該年段的時薪。留白會使用基本時薪。')+groups[0].map(level=>'<div data-rate-level="'+level+'">'+input('rate_'+level,level+'時薪（元）',d.levelRates?.[level]??'','number','min="0" max="1000000" step="1" '+(levels.includes(level)?'':'disabled'))+'</div>').join(''):'');
+ const background=t?pick('experience','家教年資',['初次接案','未滿一年','1～2 年','3～5 年','6 年以上'])+area('cases','教學經歷與帶過的學生（請省略學生姓名）',d.cases)+area('materials','教材、證照或相關成績（選填）',d.materials):area('progressNote','目前教材、進度與學習困難',d.progressNote);
+ const conditions='<input type="hidden" name="place" value="台北市">'+pick('district','上課地點（台北市）',taipeiDistricts)+short('landmark','鄰近車站或地標（選填）')+pick('mode','上課方式',groups[4])+pick('day','偏好星期',groups[2])+pick('time','偏好時段',groups[5])+short('timeNote','其他可約時段（選填）')+pick('frequency','上課頻率偏好',['每週','每兩週','每月','單次','可討論'])+input('duration','每次上課時數',d.duration||(t?'':1.5),'number','min="0.25" max="24" step=".25"')+pick('urgency',t?'可開始授課時間':'希望開始上課時間',groups[6])+rates+pick('trial','試教偏好',['可討論','付費試教','免費試教','不安排試教'])+(t?area('payInfo','收款資訊（配對後才會顯示給學生，例：銀行代碼與帳號）',d.payInfo):'');
+ return form('profile',section('媒合設定',select('listing','刊登狀態',['開放媒合','暫停媒合'],d.incomplete?'開放媒合':(d.listing||'開放媒合'))+hint('暫停後，其他人無法在媒合頁找到你。已配對的課程與對話仍可使用。'))+section(t?'教師基本資料':'學生／家長共用資料',identity+short('headline',t?'履歷標題（選填）':'徵師標題（選填）')+subject)+section(t?'教學履歷':'學習需求',background+area('bio',t?'教學方式與理念':'學習目標與期望教學方式',u.bio))+section('上課條件',conditions),'儲存');
+}
+function profileDetails(u,d){
+ const t=u.role==='teacher';
+ const group=(title,rows)=>{
+  const filled=rows.filter(([,value])=>value!==undefined&&value!==null&&value!=='');
+  return filled.length?box('<h3>'+title+'</h3><dl>'+filled.map(([label,value])=>'<dt><strong>'+h(label)+'</strong></dt><dd class="wrap">'+h(value)+'</dd>').join('')+'</dl>'):'';
+ };
+ return group(t?'教師資料':'學生需求',[[t?'學校與學系':'偏好的老師學校',[d.school,d.dept].filter(Boolean).join(' ')],[t?'履歷標題':'徵師標題',d.headline],['年級',d.year],['年段與科目',[...profileLevels(d),...profileSubjects(u,d)].join(' · ')],[t?'教學方向':'學習需求',profileDirections(d).join('、')],['家教年資',d.experience],['教學經歷',d.cases],['教材與資格',d.materials],['教材與學習現況',d.progressNote],[t?'教學方式與理念':'學習目標',u.bio]])+
+ group('上課條件',[['地點',[d.place,d.district,d.landmark].filter(Boolean).join(' · ')],['方式',d.mode],['可約時段',[d.day,d.time,d.timeNote].filter(Boolean).join(' · ')],['頻率',d.frequency],['單堂時數',d.duration&&d.duration+' 小時'],['開始時間',d.urgency],[t?'期望時薪':'每小時預算',profileRates(u,d)],['試教',d.trial]]);
+}
+function entry(name,sub,a,id,cl=''){return '<button class="entry '+cl+'" data-act="'+a+'" data-id="'+h(id)+'"><i class="avatar" aria-hidden="true">'+h(Array.from(name)[0]||'人')+'</i><div>'+h(name)+'<br><small>'+h(sub)+'</small></div><span>〉</span></button>'}
+function matchGroups(){
+ if(teach())return groups;
+ const schools=[...new Set(state.peers.map(u=>state.profiles[u.id]?.school).filter(Boolean))];
+ return schools.length?[...groups,schools]:groups;
+}
+const normalizeSearch=value=>value.normalize('NFKC').toLowerCase().replaceAll('臺','台');
+const hasRateBounds=()=>rateBounds.min!==''||rateBounds.max!=='';
+const rateLabel=()=>teach()?'學生每小時預算':'老師時薪';
+function matchResults(){
+ const min=rateBounds.min===''?0:Number(rateBounds.min);
+ const max=rateBounds.max===''?Infinity:Number(rateBounds.max);
+ if(!Number.isSafeInteger(min)||min<0||(rateBounds.max!==''&&(!Number.isSafeInteger(max)||max<0)))return '<p class="err" role="status">請輸入 0 元以上的整數金額。</p>';
+ if(min>max)return '<p class="err" role="status">最低金額須小於或等於最高金額。</p>';
+ const withinRate=rate=>rate>=min&&rate<=max;
+ const filterGroups=matchGroups();
+ const words=normalizeSearch(keyword).trim().split(/\s+/).filter(Boolean);
+ const cards=[];
+ for(const u of state.peers){
+  const d=state.profiles[u.id]||{};
+  if(!isTaipei(d.place))continue;
+  const levels=profileLevels(d),subjects=profileSubjects(u,d);
+  const tags=[...levels,...subjects,d.day,d.district,d.mode,d.time,d.urgency,...profileDirections(d),teach()?'':d.school];
+  const matchesFilters=filterGroups.every(group=>!group.some(v=>filters.has(v))||group.some(v=>filters.has(v)&&tags.includes(v)));
+  const searchable=normalizeSearch([u.name,d.headline,u.bio,...tags,d.place,d.landmark,d.dept,d.year,d.timeNote,d.frequency,d.trial,d.cases,d.materials,d.progressNote].join(' '));
+  if(!matchesFilters||!words.every(word=>searchable.includes(word)))continue;
+  const selected=levels.filter(v=>filters.has(v));
+  const visibleLevels=selected.length?selected:levels;
+  const pricedLevels=visibleLevels.filter(level=>withinRate(d.levelRates?.[level]??u.rate));
+  const matchesRate=u.role==='teacher'&&levels.length?pricedLevels.length>0:withinRate(u.rate);
+  if(hasRateBounds()&&!matchesRate)continue;
+  const title=d.headline||[...levels,...subjects].join(' · ')||u.name;
+  const metadata=[d.district,d.mode,[d.day,d.time].filter(Boolean).join(' ')].filter(Boolean);
+  const displayLevels=hasRateBounds()?pricedLevels:visibleLevels;
+  const rate=profileRates(u,d,displayLevels);
+  const price=u.role==='teacher'&&displayLevels.length?Math.min(...displayLevels.map(level=>d.levelRates?.[level]??u.rate)):u.rate;
+  const markup='<button class="candidate matchCard" type="button" data-act="peer" data-id="'+h(u.id)+'">'+
+   '<span class="personLine"><i class="avatar">'+h(Array.from(u.name)[0])+'</i><strong>'+h(u.name)+'</strong><small>'+h(u.role==='teacher'?d.school:d.level)+'</small></span>'+
+   '<strong class="cardTitle">'+h(title)+'</strong><span class="cardMeta">'+h(metadata.join(' · '))+'</span>'+
+   '<span class="cardFoot"><span>'+h(teach()?'預算':'時薪')+'</span><b>'+h(rate)+'</b></span></button>';
+  cards.push({price,markup});
+
+ }
+ if(feeSort)cards.sort((a,b)=>feeSort==='asc'?a.price-b.price:b.price-a.price);
+ return '<h2 class="results">媒合結果 <small role="status">'+cards.length+' 筆</small></h2>'+
+ (cards.length?'<div class="matchGrid">'+cards.map(card=>card.markup).join('')+'</div>':hint(words.length||filters.size||hasRateBounds()?'找不到符合的對象，試試其他關鍵字或放寬條件。':'目前沒有可媒合的對象。'));
+}
+function selectedFilters(){
+ const {min,max}=rateBounds;
+ const range=min!==''&&max!==''?Number(min).toLocaleString('zh-TW')+'–'+Number(max).toLocaleString('zh-TW'):min!==''?Number(min).toLocaleString('zh-TW')+' 以上':Number(max).toLocaleString('zh-TW')+' 以下';
+ return [...filters].map(v=>btn(v+' ×','filter',v,'chip on')).join('')+
+ (hasRateBounds()?btn(rateLabel()+' '+range+' 元 ×','clearRate','','chip on'):'')+
+ (filters.size||hasRateBounds()?btn('清除篩選','clearFilters','','plain clearFilters'):'');
+}
+const filterCount=()=>filters.size+Number(hasRateBounds());
+function refreshFilterSummary(){
+ $('.matchSelected').innerHTML=selectedFilters();
+ const badge=$('.filterCount'),count=filterCount();badge.textContent=count;badge.hidden=!count;
+}
+function matches(){
+ const labels=['年段','科目','星期','台北市行政區','方式','時段','急迫性',teach()?'學習需求':'教學方向','大學'];
+ const options=matchGroups().map((group,i)=>'<fieldset class="matchFilterGroup"><legend>'+labels[i]+'</legend><div class="chips">'+
+ group.map(v=>'<button type="button" class="chip" data-act="filter" data-id="'+h(v)+'" aria-pressed="'+filters.has(v)+'">'+h(v)+'</button>').join('')+
+ '</div></fieldset>').join('');
+ const rateFields='<fieldset class="matchFilterGroup"><legend>'+rateLabel()+'（元）</legend><div class="matchRateFields">'+
+ input('min','最低',rateBounds.min,'number','data-match-rate min="0" step="1" inputmode="numeric" placeholder="不限"')+
+ input('max','最高',rateBounds.max,'number','data-match-rate min="0" step="1" inputmode="numeric" placeholder="不限"')+'</div></fieldset>';
+ return '<div class="matchTools"><div class="matchSearch"><span aria-hidden="true"></span><input id="match-keyword" type="search" aria-label="搜尋關鍵字" placeholder="'+(teach()?'搜尋姓名、科目或地區':'搜尋姓名、科目、地區或學校')+'" value="'+h(keyword)+'"></div>'+
+ '<details class="matchFilters"><summary>篩選條件 <span class="filterCount countBadge" '+(filterCount()?'':'hidden')+'>'+filterCount()+'</span></summary><div class="matchFilterOptions">'+rateFields+options+'</div></details></div>'+
+ '<div class="sortBar"><label>費用排序 <select id="fee-sort">'+[['','預設順序'],['asc','由低到高'],['desc','由高到低']].map(([v,label])=>
+ '<option value="'+v+'" '+(feeSort===v?'selected':'')+'>'+label+'</option>').join('')+'</select></label></div>'+
+ '<div class="chips matchSelected">'+selectedFilters()+'</div><section id="match-results" aria-label="媒合結果">'+matchResults()+'</section>';
+}
+const hidden=(n,v)=>'<input type="hidden" name="'+n+'" value="'+h(v)+'">';
+const sortedLessons=()=>state.lessons.slice().sort((a,b)=>b.start.localeCompare(a.start));
+function list(){if(isParent())return ps().map(p=>entry(p.name,p.subject,'record',p.id)).join('')||hint('目前沒有已配對的老師。');const pending=state.pairs.filter(p=>p.status==='pending');
+const invitations=pending.length?'<section class="invitations"><h2>合作邀請 <small>'+pending.length+'</small></h2>'+pending.map(p=>box('<strong>'+h(p.name)+'</strong><div class="row">'+btn('開啟對話','openRoom',p.id)+(p.sender===state.me.id?hint('已送出，等待對方確認'):btn('確認合作','accept',p.id,'primary')+btn('婉拒','decline',p.id))+'</div>')).join('')+'</section>':'';
+return invitations+ps().map(p=>entry(p.name,p.subject,'record',p.id)).join('')+(!ps().length?hint('尚無已配對的'+(teach()?'學生':'老師')+'。'):'')+(teach()?box('<h3>新增學生（用邀請碼）</h3>'+hint('已和學生談好時，輸入學生提供的邀請碼即可送出配對邀請。')+form('code',input('code','邀請碼','','text','required placeholder="請輸入邀請碼"'),'＋ 確認')):box('<h3>給老師回饋</h3>'+(state.lessons.length?form('feedbackList','<label class="field">課程<select name="lesson">'+opts(sortedLessons().map(l=>[l.id,pair(l.pair).name+' · '+l.start.slice(0,10)+' '+l.title]))+'</select></label>'+area('body','給老師的教學建議或希望調整的上課方式',sortedLessons()[0]?.feedback),'儲存回饋'):hint('排課後即可選擇老師與課程填寫回饋。'))))}
+
+function monthBar(value=month,prev='prev',next='next'){return '<div class="month">'+btn('上一月',prev)+'<strong>'+value.slice(0,4)+' 年 '+Number(value.slice(5))+' 月</strong>'+btn('下一月',next)+'</div>'}
+function calendar(){
+ const [year,monthNumber]=month.split('-').map(Number);
+ const dayLessons=state.lessons.filter(l=>l.start.startsWith(date));
+ const pending=state.makeups.filter(q=>q.status==='pending');
+ const leaves=state.lessons.filter(l=>l.kind==='leave'&&!pending.some(q=>q.lesson===l.id));
+ const now=Date.now(),nextDay=now+86400000;
+ const upcoming=state.lessons.filter(l=>{
+  const start=Date.parse(l.start+'+08:00');
+  return !l.kind&&start>=now&&start<nextDay;
+ }).sort((a,b)=>a.start.localeCompare(b.start));
+ const days=Array.from({length:new Date(year,monthNumber,0).getDate()},(_,i)=>{
+  const d=month+'-'+String(i+1).padStart(2,'0');
+  const booked=state.lessons.some(l=>l.kind!=='leave'&&l.start.startsWith(d));
+  return '<button type="button" data-act="date" data-id="'+d+'" aria-label="'+d+(booked?'，有安排課程':'')+
+   '" aria-pressed="'+(d===date)+'" class="'+(d===date?'on ':'')+(booked?'booked':'')+'">'+(i+1)+'</button>';
+ }).join('');
+ const monthView=box(monthBar()+btn('今天','today','','todayJump')+'<div class="grid">'+[...'日一二三四五六'].map(day=>'<small>'+day+'</small>').join('')+
+  '<i></i>'.repeat(new Date(year,monthNumber-1,1).getDay())+days+'</div>');
+ const agendaTitle=Number(date.slice(5,7))+' 月 '+Number(date.slice(8))+' 日（'+'日一二三四五六'[new Date(date+'T12:00').getDay()]+'）當日課程';
+ const agenda=dayLessons.map(l=>box('<div class="between">'+btn(pair(l.pair).name+' · '+l.title,'lesson',l.id,'plain')+
+  '<span class="badger">'+(pending.some(q=>q.lesson===l.id)?'待確認補課':attendanceLabel(l))+'</span></div><small>'+l.start.slice(11)+' ～ '+l.end.slice(11)+'</small>')).join('');
+ const makeups=leaves.map(l=>box(h(l.title)+' · 已請假 '+btn('填寫可補課時段','schedule',l.id,'primary'))).join('')+pending.map(q=>{
+  const l=lesson(q.lesson);const p=pair(l.pair);const meId=state.child?.id||state.me.id;const peerId=p.teacher===meId?p.student:p.teacher;
+  const myCnt=(q.w2m?.[meId]||[]).length,peerCnt=(q.w2m?.[peerId]||[]).length;
+  const both=(q.w2m?.[meId]||[]).filter(s=>(q.w2m?.[peerId]||[]).includes(s));
+  return box('<strong>'+h(p.name)+' · '+h(l.title)+'</strong><p><small>我方已標 '+myCnt+' 格 · 對方已標 '+peerCnt+' 格'+(both.length?' · <b style="color:var(--accent)">重疊 '+both.length+' 格可預約</b>':' · 尚待重疊時段')+'</small></p><div class="row">'+
+   btn(both.length?'選擇重疊時段確認':'填寫／查看共同時段','schedule',l.id,'primary')+
+   btn('再協商','openRoom',l.pair)+'</div>');
+ }).join('');
+ const reminders=upcoming.length?box('<b>24 小時內的課程</b>'+upcoming.map(l=>'<p>'+h(l.start.replace('T',' ')+' · '+l.title)+'</p>').join('')):'';
+ return '<div class="calendarLayout">'+monthView+'<section class="calendarAgenda" aria-label="當日課程與補課">'+
+  '<div class="between"><b>'+agendaTitle+'</b>'+(teach()?btn('＋ 排課','newLesson','','primary'):'')+'</div>'+
+  (agenda?hint(teach()?'點擊課程可請假、寫紀錄或登記出缺勤。':'點擊課程可請假或查看詳情。')+agenda:hint('當日沒有課程。'))+'<h3>待確認補課時間</h3>'+(makeups||hint('目前沒有待確認的補課。'))+unmarkedBox()+reminders+'</section></div>';
+}
+
+const unmarkedLessons=data=>data.me.role==='teacher'?data.lessons.filter(l=>!l.kind&&Date.parse(l.end+'+08:00')<=Date.now()):[];
+function unmarkedBox(){
+ const rows=unmarkedLessons(state);
+ return rows.length?box('<b>待登記出缺勤 '+rows.length+' 堂</b>'+rows.map(l=>'<p>'+btn(pair(l.pair).name+' · '+l.title+'（'+l.start.slice(5,10)+'）','lesson',l.id,'plain')+'</p>').join('')):'';
+}
+function attendanceLabel(l){
+ if(l.kind==='leave'&&l.leaveBy)return l.leaveBy===state.me.id?'我已請假':'對方已請假';
+ return {attended:'已出席',absent:'缺席',leave:'已請假',legacy:'歷史帳務'}[l.kind]||(state.makeups.some(m=>m.lesson===l.id&&m.status==='confirmed')?'已預約補課':'正常');
+}
+const isBill=l=>['attended','legacy'].includes(l.kind);
+const pendingBills=data=>data.lessons.filter(l=>isBill(l)&&l.billing===(data.me.role==='teacher'?'reported':'due'));
+function monthlyBills(){
+ const rows=state.lessons.filter(l=>l.start.startsWith(billingMonth)&&isBill(l));
+ return ps().map(p=>{
+  const lines=rows.filter(l=>l.pair===p.id);if(!lines.length)return '';
+  const sum=(items,key)=>items.reduce((n,l)=>n+Number(l[key]||0),0);
+  const hasDue=lines.some(l=>l.billing==='due'),hasRep=lines.some(l=>l.billing==='reported'),hasPaid=lines.some(l=>l.billing==='paid');
+  const stepIdx=hasDue?0:hasRep?1:2;
+  const stepLabels=teach()?['1. 待收款／提醒','2. 學生回報後五碼','3. 已確認入帳']:['1. 待繳費','2. 已回報後五碼','3. 老師已確認'];
+  const stepper='<div class="billStepper" aria-label="帳單狀態進度">'+stepLabels.map((lbl,idx)=>'<div class="billStep '+(idx<stepIdx||(!hasDue&&!hasRep&&hasPaid)?'done':idx===stepIdx?'active':'')+'"><i>'+(idx<stepIdx||(!hasDue&&!hasRep&&hasPaid)?'✓':idx+1)+'</i><span>'+lbl.slice(3)+'</span></div>').join('')+'</div>';
+  const actions=['due','reported','paid'].map(status=>{
+   const items=lines.filter(l=>l.billing===status);if(!items.length)return '';
+   const key=hidden('pair',p.id)+hidden('month',billingMonth);
+   const details=items.map(l=>'<li>'+h(l.start.slice(5,10)+' '+l.title)+' · '+(l.kind==='legacy'?'舊版金額':l.minutes+' 分 × '+money(l.hourly)+'/時')+' · '+money(l.amount)+(l.last5?' · 末五碼 '+h(l.last5):'')+(l.rejected?' · 退回：'+h(l.rejected):'')+'</li>').join('');
+   let control='';
+   if(status==='due')control=teach()?btn('提醒繳費並傳送帳號','openRemind',p.id+'|'+billingMonth,'primary'):hint('收款資訊：'+(state.profiles[p.teacher]?.payInfo||'老師尚未提供，請先在對話中詢問'))+form('monthReport',key+input('last5','匯款帳號後五碼','','text','required pattern="[0-9]{5}" maxlength="5" inputmode="numeric"'),'回報已匯款');
+   if(status==='reported'&&teach())control=form('monthConfirm',key,'已核對入帳，確認收款')+form('monthReject',key+input('reason','未收到的原因','','text','required maxlength="60" placeholder="例：尚未收到款項"'),'未收到，退回');
+   return '<h3 class="billState '+status+'">'+({due:'待繳費',reported:'待確認',paid:'已繳費'}[status])+' · '+money(sum(items,'amount'))+'</h3>'+(status==='due'&&items.some(l=>l.reminder)?hint('已發送站內繳費提醒。'):'')+'<ul>'+details+'</ul>'+control;
+  }).join('');
+  return box('<h2>'+h(p.name)+'</h2><p>實上 '+Number((sum(lines,'minutes')/60).toFixed(2))+' 小時 · 合計 '+money(sum(lines,'amount'))+'</p>'+stepper+actions);
+ }).join('')||hint('本月尚無已登記的實上課程或歷史帳款。');
+}
+function mine(){
+ const months=[...new Set(pendingBills(state).map(l=>l.start.slice(0,7)))].sort();
+ const reminder=months.length?box('<b>'+(teach()?'待核對匯款':'待繳費')+'</b><div class="row">'+months.map(m=>btn(m,'billMonth',m)).join(' ')+'</div>'):'';
+ const totals={due:0,reported:0,paid:0};
+ for(const l of state.lessons)if(l.start.startsWith(billingMonth)&&isBill(l)&&l.billing in totals)totals[l.billing]+=Number(l.amount||0);
+ const labels=teach()?['待收款','待核對','已收款']:['待繳費','待確認','已繳費'];
+ const metrics='<div class="billMetrics">'+Object.entries(totals).map(([status,amount],i)=>'<div class="'+status+'"><small>'+labels[i]+'</small><strong>'+money(amount)+'</strong></div>').join('')+'</div>';
+ return reminder+'<h2>帳號設定</h2>'+(isParent()?'':btn(teach()?'教師履歷與媒合設定':'徵師需求與媒合設定','resume'))+' '+(teach()?btn('設定可授課時段','windows'):btn('我的邀請碼','myCode'))+'<h2>每月帳單</h2>'+monthBar(billingMonth,'billPrev','billNext')+metrics+monthlyBills()+btn('登出','logout','','plain');
+}
+function fourWeeks(ls){
+ const end=today(new Date()),from=new Date(end+'T12:00');from.setDate(from.getDate()-27);
+ const recent=ls.filter(l=>l.start.slice(0,10)>=today(from)&&l.start.slice(0,10)<=end);
+ return box('<h3>近四週學習摘要</h3><small>'+today(from)+' ～ '+end+'</small><p>實上 '+recent.filter(l=>l.kind==='attended').length+' 堂 · '+recent.reduce((n,l)=>n+(l.minutes||0),0)+' 分鐘</p>'+recent.filter(l=>l.note||l.feedback||l.homework||l.teacherFeedback).map(l=>'<p>'+h(l.start.slice(5,10))+' · '+h([l.note,l.homework,l.teacherFeedback,l.feedback].filter(Boolean).join('／'))+'</p>').join(''));
+}
+function editWindows(){
+ const line=w=>'<div class="windowRow"><select aria-label="星期">'+[...'日一二三四五六'].map((d,i)=>'<option value="'+i+'" '+(w.day===i?'selected':'')+'>星期'+d+'</option>').join('')+'</select><input aria-label="開始" type="time" required value="'+h(w.from)+'"><input aria-label="結束" type="time" required value="'+h(w.to)+'">'+btn('移除','removeWindow')+'</div>';
+ popup('每週可授課時段',form('windows','<div id="windowsList">'+(state.windows||[]).map(line).join('')+'</div>'+btn('新增時段','addWindow'),'儲存時段'));
+ modal.querySelector('[data-act="addWindow"]').onclick=()=>modal.querySelector('#windowsList').insertAdjacentHTML('beforeend',line({day:1,from:'18:00',to:'21:00'}));
+}
+async function reviewPanel(){
+ const v=await api('reviews');const html=v.accounts.filter(u=>u.id!==state.me.id).map(u=>box('<b>'+h(u.name)+'</b> · '+h(u.role==='teacher'?'老師':'學生／家長')+'<p>'+h(u.bio||'尚無自介')+'</p><small>'+h(({approved:'通過',revision:'退回修訂',suspended:'停權'})[u.decision]||'待審')+'</small>'+form('review',hidden('user',u.id)+'<label class="field">處理結果<select name="decision">'+opts([['approved','通過／恢復'],['revision','退回修訂'],['suspended','暫停帳號']])+'</select></label>'+input('reason','原因'),'儲存決定'))).join('')+'<h3>處理紀錄</h3>'+v.history.map(r=>'<p>'+h(r.name+' · '+r.reason+' · '+r.at.slice(0,10))+'</p>').join('');
+ const main=root.querySelector('#adminMain');if(main)main.innerHTML=html;else popup('平台審核',html);
+}
+let chatTimer,chatGeneration=0,chatOrigin='match',originScroll=0;
+const readAt={};
+const readKey=(userId,pairId)=>userId+':'+pairId;
+const lastReadFor=(data,pairId)=>{
+ const saved=readAt[readKey(data.me.id,pairId)]||'';
+ const myLast=data.messages.filter(m=>m.pair===pairId&&m.sender===data.me.id).at(-1)?.created||'';
+ return saved>myLast?saved:myLast;
+};
+const unreadIn=(data,pairId)=>data.messages.filter(m=>m.sender!==data.me.id&&(!pairId||m.pair===pairId)&&m.created>lastReadFor(data,m.pair));
+const unreadCount=data=>unreadIn(data).length;
+function markRead(id){const last=state.messages.filter(m=>m.pair===id).at(-1);if(last&&state?.me?.id)readAt[readKey(state.me.id,id)]=last.created}
+const messageClock=new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
+function messageTime(message){
+ const date=new Date(message?.created);
+ return Number.isNaN(date.getTime())?'':'<time datetime="'+h(message.created)+'">'+h(messageClock.format(date))+'</time>';
+}
+function chatLog(){markRead(room);
+ return state.messages.filter(m=>m.pair===room).map(m=>{
+  const mine=m.sender===state.me.id;
+  if(m.kind==='bill_remind'){
+   return '<div class="sysCard"><div class="sysCardHead"><span>💳 繳費通知 · '+h(m.month)+' 月帳單</span>'+messageTime(m)+'</div>'+
+    '<div class="sysCardBody">本期課程共 <b>'+h(m.count)+'</b> 堂，應繳金額 <b>'+money(m.amount)+'</b>\n收款資訊：<b>'+h(m.payInfo)+'</b></div>'+
+    '<div class="sysCardFoot"><small>'+(mine?'已發送給學生':'匯款後請回報帳號後五碼')+'</small>'+(!mine&&!isParent()?btn('前往帳單回報後五碼','goBillMonth',m.month,'primary'):'')+'</div></div>';
+  }
+  if(m.kind==='makeup_done'){
+   return '<div class="sysCard"><div class="sysCardHead"><span>📅 補課時段已確認</span>'+messageTime(m)+'</div>'+
+    '<div class="sysCardBody">課程：<b>'+h(m.title)+'</b>\n補課時間：<b>'+h(m.slot)+'</b></div>'+
+    '<div class="sysCardFoot"><small>已同步寫入雙方行事曆</small>'+btn('查看行事曆','goCalSlot',m.slot.slice(0,10))+'</div></div>';
+  }
+  return '<div class="bubble '+(mine?'outgoing':'incoming')+'"><div class="bubbleMeta"><small>'+h(mine?'我':pair(room)?.name||'對方')+'</small>'+
+   messageTime(m)+'</div><div class="wrap">'+h(m.body)+'</div></div>';
+ }).join('')||hint('可以先討論需求與上課方式。');
+}
+function conversations(){
+ const latest=new Map();
+ for(const m of state.messages)latest.set(m.pair,m);
+ const rows=state.pairs.map(p=>({p,message:latest.get(p.id)}));
+ rows.sort((a,b)=>(b.message?.created||'').localeCompare(a.message?.created||''));
+ return rows.map(({p,message})=>'<button class="entry chatEntry" type="button" data-act="openRoom" data-id="'+h(p.id)+'">'+
+  '<i class="avatar" aria-hidden="true">'+h(Array.from(p.name)[0])+'</i><span class="chatPreview"><strong>'+h(p.name)+'</strong>'+
+  '<small>'+h(message?(message.sender===state.me.id?'你：':'')+message.body:p.status==='pending'?'洽談中':'還沒有訊息')+'</small></span>'+
+  messageTime(message)+(unreadIn(state,p.id).length?'<b class="countBadge">'+unreadIn(state,p.id).length+'</b>':'')+'</button>').join('')||hint('從媒合頁打開對方的資料，點「開始洽談」即可建立對話。');
+}
+function drawChat(){
+ const p=pair(room);
+ if(!p)room='';
+ root.innerHTML='<section class="chatPage"><header class="chatHeader">'+btn(p?'對話名單':'返回','chatBack')+'<h1>'+h(p?p.name:'聊天室')+'</h1></header>'+(p?
+ (p.status==='pending'&&!isParent()&&p.sender!==state.me.id?btn('確認合作並加入名單','accept',p.id):'')+'<div id="chatLog" role="log" aria-label="訊息紀錄">'+chatLog()+'</div><form data-form="message" class="composer"><label>訊息<textarea name="body" rows="2" maxlength="1000" required placeholder="輸入訊息"></textarea><small>'+(matchMedia('(pointer: coarse)').matches?'點「傳送」送出，Enter 換行':'Enter 傳送 · Shift + Enter 換行')+'</small></label><button class="primary">傳送</button><p class="err" role="alert"></p></form>':
+ '<main class="chatList">'+conversations()+'</main>')+'</section>';
+ const log=root.querySelector('#chatLog');if(log)log.scrollTop=log.scrollHeight;
+}
+function stopChat(){clearInterval(chatTimer);chatGeneration++}
+function openChat(id=''){
+ if(page!=='chat'){chatOrigin=page;originScroll=root.querySelector('main')?.scrollTop||0}
+ if(modal.open)modal.close();stopChat();room=id;page='chat';drawChat();
+ const generation=chatGeneration;let loading=false;
+ chatTimer=setInterval(async()=>{
+  if(loading||generation!==chatGeneration||page!=='chat')return;loading=true;
+  try{
+   const fresh=await api('state');if(generation!==chatGeneration||page!=='chat')return;
+   const status=pair(room)?.status;state=normalizedState(fresh);
+   if(room&&pair(room)?.status!==status){const draft=root.querySelector('textarea')?.value;drawChat();const field=root.querySelector('textarea');if(field&&draft)field.value=draft;return}
+   const el=root.querySelector(room?'#chatLog':'.chatList');if(!el)return;
+   const atEnd=el.scrollHeight-el.clientHeight-el.scrollTop<24;
+   const next=room?chatLog():conversations();if(el.innerHTML!==next){el.innerHTML=next;if(room&&atEnd)el.scrollTop=el.scrollHeight}
+  }catch{}finally{loading=false}
+ },2500);
+}
+function chatBack(){
+ if(room)return openChat();
+ stopChat();page=chatOrigin;render();const main=root.querySelector('main');if(main)main.scrollTop=originScroll;
+}
+const navIcons={
+ match:'<circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/>',
+ list:'<circle cx="9" cy="8" r="3"/><path d="M3.5 19v-1.5A4.5 4.5 0 0 1 8 13h2a4.5 4.5 0 0 1 4.5 4.5V19M16 6a3 3 0 0 1 0 6m3.5 7v-1.5a4.5 4.5 0 0 0-2.5-4"/>',
+ cal:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4m8-4v4m-7 7h2m3 0h2m-7 3h2"/>',
+ mine:'<rect x="3.5" y="6" width="17" height="13" rx="3"/><path d="M4 10h16m-5 5h2m-13-9 12-3"/>'
+};
+function navCounts(data){
+ const owner=data.child?.id||data.me.id;
+ return {
+  list:data.me.role==='parent'?0:data.pairs.filter(p=>p.status==='pending'&&p.sender!==owner).length,
+  cal:data.makeups.filter(m=>m.status==='pending'&&m.sender!==owner).length+unmarkedLessons(data).length,
+  mine:new Set(pendingBills(data).map(l=>l.pair+'|'+l.start.slice(0,7))).size,
+  chat:unreadCount(data)
+ };
+}
+const badgeLabels={list:'待處理合作邀請',cal:'待確認補課或待登記出缺勤',mine:'待處理帳款',chat:'未讀訊息'};
+function navigation(){
+ const counts=navCounts(state),tabs=[['match','媒合'],['list',teach()?'學生名單':'老師名單'],['cal','行事曆'],['mine','管理']];
+ return '<nav aria-label="主要導覽">'+tabs.map(([key,label])=>'<button type="button" data-act="'+key+'" '+(page===key?'aria-current="page" class="on"':'')+'>'+
+  '<span class="navIcon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">'+navIcons[key]+'</svg>'+
+  (key==='match'?'':'<span class="countBadge navBadge" data-badge="'+key+'" '+(counts[key]?'':'hidden')+' aria-label="'+badgeLabels[key]+' '+counts[key]+'">'+counts[key]+'</span>')+'</span><span>'+label+'</span></button>').join('')+'</nav>';
+}
+function render(){
+ if(page==='chat')return drawChat();
+ if(state.me.role==='admin')return renderAdmin();
+ if(isParent()&&!state.child&&!state.pairs.length)page='mine';
+ const titles={match:teach()?'找學生':'找老師',list:teach()?'我的學生':'我的老師',cal:'行事曆',mine:'帳號管理',resume:teach()?'教師履歷':'學習資料'};
+ root.innerHTML='<header class="appHeader"><div class="brandLine"><b>TutorTrack</b><span>'+h(state.me.name)+' · '+(teach()?'老師':'學生／家長')+'</span></div><h1>'+titles[page]+'</h1></header>'+
+ '<main>'+(state.decision==='revision'?'<div class="box" style="background:#fff1db;border-color:#d98a3c"><b>⚠️ 管理員審核退回修訂</b><p>原因：'+h(state.reviewReason||'請更新履歷與媒合資料')+'</p>'+btn('前往修改資料','resume','','primary')+'</div>':'')+({match:matches,list,cal:calendar,mine,resume}[page])()+'</main>'+
+ (page==='resume'?btn('返回','mine'):'<button class="float" type="button" data-act="chat" aria-label="開啟聊天室"><svg viewBox="0 0 30 28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 4h23v15h-5l5 6-10-6H3zM7 8h15M7 12h13"/></svg><span class="countBadge" data-badge="chat" '+(unreadCount(state)?'':'hidden')+'>'+unreadCount(state)+'</span></button>'+navigation());
+ const el=root.querySelector('.float');if(el&&chatPosition)placeChat(el,...chatPosition);
+}
+function renderAdmin(){
+ root.innerHTML='<header class="appHeader"><div class="brandLine"><b>TutorTrack</b><span>'+h(state.me.name)+' · 平台管理者</span></div><h1>平台審核</h1></header><main id="adminMain"></main><div class="end" style="padding:8px 20px">'+btn('登出','logout','','plain')+'</div>';
+ reviewPanel().catch(e=>toast(e.message));
+}
+function normalizedState(fresh){
+ for(const profile of Object.values(fresh.profiles)){
+  if(isTaipei(profile.place)){
+   profile.place='台北市';
+   if(profile.district&&!taipeiDistricts.includes(profile.district)){
+    profile.landmark=profile.landmark||profile.district;
+    profile.district='';
+   }
+  }else{
+   profile.district='';
+   profile.landmark='';
+  }
+  if(weekdayLabels.has(profile.day))profile.day=weekdayLabels.get(profile.day);
+ }
+ return fresh;
+}
+let navTimer,navRevision=0;
+async function sync(){
+ const revision=++navRevision;
+ const fresh=await api('state');
+ if(revision!==navRevision)return;
+ state=normalizedState(fresh);render();
+ clearInterval(navTimer);
+ let loading=false;
+ navTimer=setInterval(async()=>{
+  if(loading||document.hidden||!root.querySelector('nav'))return;
+  loading=true;
+  try{
+   const fresh=await api('state');
+   if(revision!==navRevision)return;
+   for(const [key,count] of Object.entries(navCounts(fresh))){
+    const badge=root.querySelector('[data-badge="'+key+'"]');
+    if(!badge)continue;
+    badge.hidden=!count;badge.textContent=count;badge.setAttribute('aria-label',badgeLabels[key]+' '+count);
+   }
+  }catch{}finally{loading=false}
+ },5000);
+}
+function record(id){const p=pair(id),ls=state.lessons.filter(l=>l.pair===id);popup(p.name+' · 學習紀錄','<p>'+h(p.subject)+'</p>'+fourWeeks(ls)+ls.slice().sort((a,b)=>b.start.localeCompare(a.start)).map(l=>box('<b>'+h(l.start.slice(0,10)+' '+l.title)+'</b><p>當日單元：'+h(l.note||'尚未填寫')+'</p><p>課後作業：'+h(l.homework||'尚未填寫')+'</p><p>老師回饋：'+h(l.teacherFeedback||'尚未填寫')+'</p><p>學生回饋：'+h(l.feedback||'尚未填寫')+'</p>'+btn(teach()?'編輯紀錄':isParent()?'課程詳情':'填寫回饋','lesson',l.id))).join('')+(!ls.length?hint('尚無課程紀錄。'):'')+(teach()?btn('＋ 新增課程','newLesson',id):''))}
+function lessonDetail(id){const l=lesson(id);popup(l.title,'<p>'+h(pair(l.pair).name)+' · '+h(l.start.replace('T',' '))+'</p>'+(teach()?hint('學生回饋：'+(l.feedback||'尚未填寫')):hint('老師回饋：'+(l.teacherFeedback||'尚未填寫')))+(isParent()?hint('學生回饋：'+(l.feedback||'尚無')):form(teach()?'note':'feedback',hidden('lesson',id)+area('body',teach()?'當日單元':'給老師的教學建議或希望調整的上課方式',teach()?l.note:l.feedback)+(teach()?area('homework','課後作業',l.homework)+area('teacherFeedback','給學生的回饋（學生與家長看得到）',l.teacherFeedback):'') ,'儲存')) + (l.kind==='leave'?btn('選補課時段','schedule',id):(!l.kind&&Date.parse(l.end+'+08:00')>Date.now()?btn('請假','leave',id):''))+(teach()&&(!l.kind||['attended','absent'].includes(l.kind))&&(!l.billing||l.billing==='due')&&Date.parse(l.start+'+08:00')<=Date.now()?btn('登記出缺勤與實上時數','attendance',id):''))}
+function repeatFields(){
+ return '<label class="field">排課頻率<select name="frequency">'+opts([['once','單次'],['weekly','每週'],['biweekly','每兩週'],['monthly','每月']])+'</select></label><div data-count hidden>'+input('count','總堂數（含第一堂）',4,'number','required min="1" max="52" step="1" disabled')+'</div><div data-dates aria-live="polite"></div>';
+}
+function updateLessonFee(f){
+ const fields=f.elements,student=pair(fields.pair.value)?.student,level=state.profiles[student]?.level;
+ const specificRate=meprof().levelRates?.[level];
+ const hourly=specificRate??state.me.rate;
+ const minutes=(fields.to.valueAsNumber-fields.from.valueAsNumber)/60000;
+ const valid=Number.isFinite(minutes)&&minutes>0;
+ if(!f.dataset.manualFee)fields.fee.value=valid?Math.round(hourly*minutes/60):'';
+ f.querySelector('[data-fee-note]').textContent=valid?'依'+(specificRate===undefined?'基本':level)+'時薪 '+money(hourly)+' × '+minutes+' 分鐘試算'+(f.dataset.manualFee?'，目前使用自訂金額。':'。'):'請選擇有效的起訖時間。';
+}
+function refreshRecurrence(f){
+ const frequency=f.elements.frequency.value,repeating=frequency!=='once';
+ f.querySelector('[data-count]').hidden=!repeating;f.elements.count.disabled=!repeating;
+ const view=f.querySelector('[data-dates]');view.textContent='';
+ if(!repeating)return;
+ try{const dates=lessonDates(f.elements.day.value,frequency,Number(f.elements.count.value));
+ view.innerHTML='<small>共 '+dates.length+' 堂 · 上課日期</small><p class="dateList">'+dates.map(h).join('、')+'</p>'+(frequency==='monthly'?hint('遇到較短的月份，排在當月最後一天。'):'');
+ }catch(e){view.textContent=e.message}
+}
+document.addEventListener('input',e=>{
+ if(e.target.id==='match-keyword'){
+  keyword=e.target.value;
+  if(!e.isComposing)$('#match-results').innerHTML=matchResults();
+  return;
+ }
+ if(e.target.hasAttribute?.('data-match-rate')){
+  rateBounds[e.target.name]=e.target.value;
+  refreshFilterSummary();
+  $('#match-results').innerHTML=matchResults();
+  return;
+ }
+ const f=e.target.form;if(f?.dataset.form==='lesson'){
+  if(e.target.name==='fee')f.dataset.manualFee=e.target.value?'1':'';
+  if(['fee','pair','from','to'].includes(e.target.name))updateLessonFee(f);
+ }
+ if(f?.dataset.form==='lesson'&&['frequency','day','count'].includes(e.target.name))refreshRecurrence(f)});
+document.addEventListener('compositionend',e=>{
+ if(e.target.id==='match-keyword'){
+  keyword=e.target.value;
+  $('#match-results').innerHTML=matchResults();
+ }
+});
+document.addEventListener('click',async e=>{const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act,id=el.dataset.id;if(a==='chat'&&e.detail>0&&Date.now()<suppressChat)return;
+try{if(a==='close')return modal.close();if(a==='signup'||a==='backLogin'){signup=a==='signup'?id:'';return login()}
+if(a==='chatBack')return chatBack();
+if(a==='chat'||a==='openRoom')return openChat(id);
+if(a==='windows')return editWindows();if(a==='removeWindow'){el.parentElement.remove();return}if(a==='addWindow')return;
+if(a==='billMonth'){billingMonth=id;return render()}
+if(a==='goBillMonth'){stopChat();billingMonth=id;page='mine';return await sync()}
+if(a==='goCalSlot'){stopChat();date=id;month=id.slice(0,7);page='cal';return await sync()}
+if(a==='billPrev'||a==='billNext'){
+ const [y,m]=billingMonth.split('-').map(Number);
+ billingMonth=today(new Date(y,m-1+(a==='billPrev'?-1:1),1)).slice(0,7);return render();
+}
+if(a==='reviewPanel')return await reviewPanel();
+if(a==='leave'){const l=lesson(id);return popup('確認請假',form('leave',hidden('lesson',id)+hidden('pair',l.pair)+'<p>'+h(l.title+' · '+l.start.replace('T',' '))+'</p>','送出請假並選補課時間'))}
+if(a==='attendance'){const l=lesson(id),minutes=(Date.parse(l.end+'Z')-Date.parse(l.start+'Z'))/60000;
+return popup('出勤與實上時數',form('attend',hidden('lesson',id)+hidden('pair',l.pair)+'<label class="field">出勤<select name="kind">'+opts([['attended','出席'],['absent','缺席']])+'</select></label>'+input('minutes','實上分鐘（缺席以 0 計）',l.minutes||minutes,'number','required min="0" max="1440"')+input('rate','每小時費率（元）',l.hourly??Math.round(l.fee*60/minutes),'number','required min="0" max="1000000"'),'登記'))}
+if(a==='invite'){await api('invite',{peer:id});await sync();return openChat(state.pairs.find(p=>person(p)===id).id)}
+if(['match','list','cal','mine','resume','chat','refresh'].includes(a)){if(modal.open)modal.close();if(a!=='refresh')page=a;if(a==='chat')room='';return await sync()}
+if(a==='filter'||a==='clearFilters'||a==='clearRate'){
+ if(a==='clearFilters')filters.clear();
+ if(a!=='filter'){
+  rateBounds={min:'',max:''};
+  for(const field of root.querySelectorAll('[data-match-rate]'))field.value='';
+ }
+ else if(filters.has(id))filters.delete(id);
+ else filters.add(id);
+ for(const option of root.querySelectorAll('.matchFilterOptions [data-act="filter"]')){
+  option.setAttribute('aria-pressed',filters.has(option.dataset.id));
+ }
+ refreshFilterSummary();
+ $('#match-results').innerHTML=matchResults();
+ if(!el.isConnected)$('.matchFilters summary').focus();
+ return;
+}
+if(a==='today'){date=taipeiToday();month=date.slice(0,7);return render()}
+if(a==='date'){date=id;return render()}
+if(a==='prev'||a==='next'){const [y,m]=month.split('-').map(Number);date=today(new Date(y,m-1+(a==='prev'?-1:1),1));month=date.slice(0,7);return render()}
+if(a==='peer'){const u=state.peers.find(v=>v.id===id),d=state.profiles[id]||{},p=state.pairs.find(v=>person(v)===id);return popup(u.name,profileDetails(u,d)+(p?btn('開啟對話','openRoom',p.id):isParent()?hint('可由學生本人送出媒合邀請。'):hint('送出後對方會收到合作邀請，對方確認後才正式加入名單。')+btn('送出邀請並洽談','invite',id)))}
+if(a==='myCode')return popup('我的邀請碼','<p>已和老師談好時，把此碼提供給老師，老師輸入後即可直接送出配對邀請，不必再到媒合頁搜尋。</p><div class="copyCode"><code class="wrap">'+h(state.me.id)+'</code>'+btn('複製邀請碼','copyCode','','primary')+'</div>');
+if(a==='copyCode'){
+ const inviteCode=state.me.id;
+ try{
+  if(!navigator.clipboard)throw Error();
+  await navigator.clipboard.writeText(inviteCode);
+ }catch{
+  const code=modal.querySelector('.copyCode code');if(!code)return;
+  const range=document.createRange();
+  range.selectNodeContents(code);const selection=window.getSelection();
+  selection.removeAllRanges();selection.addRange(range);
+  if(!document.execCommand?.('copy')){toast('已選取邀請碼，可手動複製。');return}
+  selection.removeAllRanges();
+ }
+ toast('已複製邀請碼');return;
+}
+if(a==='record')return record(id);if(a==='lesson')return lessonDetail(id);
+if(a==='newLesson'){if(!ps().length)return popup('新增課程',hint('請先完成師生配對。'));popup('新增課程',form('lesson','<label class="field">學生<select name="pair">'+opts([...ps()].sort((x,y)=>Number(y.id===id)-Number(x.id===id)).map(p=>[p.id,p.name]))+'</select></label>'+input('title','科目／單元')+input('day','首次上課日期',date,'date')+repeatFields()+input('from','開始','19:00','time')+input('to','結束','20:00','time')+input('fee','本堂費用（元，可修改）','','number','required min="0"')+'<small data-fee-note></small>','儲存'));return updateLessonFee(modal.querySelector('form'))}
+if(a==='schedule')return openSchedule(id);
+if(a==='openRemind'){const [pairId,targetMonth]=id.split('|');const p=pair(pairId);return popup('發送繳費提醒 · '+p.name,form('monthRemind',hidden('pair',pairId)+hidden('month',targetMonth)+input('payInfo','收款銀行代碼與帳號（將同步顯示於學生帳單並傳送至聊天室）',meprof().payInfo||'','text','required maxlength="80" placeholder="例：銀行代碼 013／帳號 1234-5678-9012"'),'發送提醒並傳送帳號'));}
+if(a==='logout'){await api(a,{});clearInterval(navTimer);navRevision++;state=null;room='';signup='';page='match';filters.clear();keyword='';feeSort='';rateBounds={min:'',max:''};return login()}
+if(a==='w2mPrev'&&w2mState)return openSchedule(w2mState.lesson,Math.max(0,w2mState.offset-4));
+if(a==='w2mNext'&&w2mState)return openSchedule(w2mState.lesson,w2mState.offset+4);
+if(a==='w2mClear'&&w2mState){w2mState.mine.clear();return openSchedule(w2mState.lesson,w2mState.offset)}
+if(a==='w2mSave'&&w2mState){await api('makeupW2m',{lesson:w2mState.lesson,pair:lesson(w2mState.lesson).pair,slots:[...w2mState.mine].sort()});modal.close();await sync();return toast('已儲存你的可補課時段')}
+if(a==='pickBothSlot'&&w2mState){await api('makeup',{lesson:w2mState.lesson,pair:lesson(w2mState.lesson).pair,start:id});modal.close();await sync();return toast('已確認補課並寫入行事曆')}
+if(a==='accept'||a==='decline')await api(a,{pair:id});else if(a==='confirmMakeup')await api(a,{pair:lesson(id).pair,lesson:id});
+if(modal.open)modal.close();await sync();toast('已更新')
+}catch(err){toast(err.message)}});
+document.addEventListener('change',e=>{
+ const el=e.target;
+ if(el.id==='fee-sort'){feeSort=el.value;$('#match-results').innerHTML=matchResults();return}
+ if(el.form?.dataset.form==='feedbackList'&&el.name==='lesson'){el.form.elements.body.value=lesson(el.value)?.feedback||'';return}
+ if(el.name==='level'&&el.form?.dataset.form==='profile'){el.form.elements.year.innerHTML=['',...(gradeMap[el.value]||[])].map(v=>'<option>'+h(v)+'</option>').join('');return}
+ if(el.name!=='levels'||el.form?.dataset.form!=='profile')return;
+ const row=el.form.querySelector('[data-rate-level="'+el.value+'"]');
+ row.querySelector('input').disabled=!el.checked;
+});
+document.addEventListener('keydown',e=>{
+ const f=e.target.form;
+ if(f?.dataset.form!=='message'||e.target.name!=='body'||e.key!=='Enter'||e.shiftKey||e.isComposing||e.keyCode===229||matchMedia('(pointer: coarse)').matches)return;
+ e.preventDefault();
+ const send=f.querySelector('button');
+ if(!e.repeat&&!send.disabled&&e.target.value.trim())f.requestSubmit(send);
+});
+document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,a=f.dataset.form,b=Object.fromEntries(new FormData(f));const button=e.submitter||f.querySelector('button:not([type="button"])');button.disabled=true;
+try{if(a==='attend'){b.rate=Number(b.rate);b.minutes=Number(b.minutes)}
+if(a==='windows')b.windows=[...f.querySelectorAll('.windowRow')].map(r=>({day:Number(r.children[0].value),from:r.children[1].value,to:r.children[2].value}));
+if(a==='message'){
+ const target=room,generation=chatGeneration;
+ if(!b.body.trim())return;
+ f.querySelector('.err').textContent='';await api('message',{body:b.body,pair:target});
+ if(page!=='chat'||generation!==chatGeneration)return;
+ const field=f.elements.body;if(field.value===b.body)field.value='';
+ const fresh=await api('state');if(page==='chat'&&generation===chatGeneration){state=normalizedState(fresh);const log=root.querySelector('#chatLog');log.innerHTML=chatLog();log.scrollTop=log.scrollHeight;field.focus()}return
+}
+if(a==='register')b.role=signup;
+if(a==='profile'){
+ if(!taipeiDistricts.includes(b.district))throw Error('請選擇台北市的行政區。');
+ b.directions=new FormData(f).getAll('directions');b.resumeTag=b.directions[0]||'';
+ b.rate=Number(b.rate);
+ if(teach()){
+  const values=new FormData(f);
+  b.levels=values.getAll('levels');b.subjects=values.getAll('subjects');
+  if(!b.levels.length||!b.subjects.length)throw Error('請至少選擇一個可教年段與一個教授科目。');
+  b.level=b.levels[0];b.subject=b.subjects[0];b.levelRates={};
+  for(const level of b.levels){const value=values.get('rate_'+level);if(value!==null&&value!=='')b.levelRates[level]=Number(value);delete b['rate_'+level]}
+ }
+}
+if(a==='lesson'){b.count=b.frequency==='once'?1:Number(b.count);b.start=b.day+'T'+b.from;b.end=b.day+'T'+b.to;b.fee=Number(b.fee)}
+if(['note','feedback','feedbackList','makeup'].includes(a))b.pair=lesson(b.lesson).pair;if(a==='message')b.pair=room;if(a==='code'){b.peer=b.code.trim();b.byCode=true}
+await api(a==='code'?'invite':a==='feedbackList'?'feedback':a,b);
+if(a==='review')return await reviewPanel();if(a==='register')page='resume';if(a==='login'||a==='profile')page='match';if(a==='lesson'){page='cal';date=b.day;month=date.slice(0,7)}
+if(modal.open)modal.close();await sync();if(a==='leave'){toast('已請假，請選擇補課時間');return await openSchedule(b.lesson)}if(!['login','register'].includes(a))toast(a==='lesson'?'已新增 '+b.count+' 堂課':a==='code'?'已透過邀請碼建立正式師生關係！':'已儲存')
+}catch(err){f.querySelector('.err').textContent=err.message}finally{button.disabled=false}});
+let w2mState=null;
+function openSchedule(id,offset=0){
+ const l=lesson(id),p=pair(l.pair),meId=state.child?.id||state.me.id,peerId=p.teacher===meId?p.student:p.teacher;
+ const q=state.makeups.find(m=>m.lesson===id)||{w2m:{}};
+ const mine=new Set(w2mState?.lesson===id?w2mState.mine:(q.w2m?.[meId]||[]));
+ const peer=new Set(q.w2m?.[peerId]||[]);
+ w2mState={lesson:id,offset,mine,peer};
+ const base=new Date(taipeiToday()+'T00:00:00Z');
+ const days=Array.from({length:4},(_,i)=>{const d=new Date(base);d.setUTCDate(base.getUTCDate()+offset+i);return d.toISOString().slice(0,10)});
+ const hours=Array.from({length:13},(_,i)=>String(9+i).padStart(2,'0')+':00');
+ const isBusy=(slot)=>{
+  const end=slot.slice(0,11)+String(Number(slot.slice(11,13))+1).padStart(2,'0')+':00';
+  return state.lessons.some(k=>k.id!==id&&k.kind!=='leave'&&k.start<end&&k.end>slot);
+ };
+ const head='<div></div>'+days.map(d=>'<div class="w2mHead">'+Number(d.slice(5,7))+'/'+Number(d.slice(8))+'<br><small>'+'日一二三四五六'[new Date(d+'T12:00').getDay()]+'</small></div>').join('');
+ const rows=hours.map(hr=>'<div class="w2mTime">'+hr+'</div>'+days.map(d=>{
+  const slot=d+'T'+hr,busy=isBusy(slot),m=mine.has(slot),pr=peer.has(slot);
+  const cls='w2mCell'+(busy?' busy':m&&pr?' both':m?' mine':pr?' peer':'');
+  return '<button type="button" class="'+cls+'" data-w2m-slot="'+slot+'" '+(busy?'disabled':'')+'>'+(m&&pr?'✓':'')+'</button>';
+ }).join('')).join('');
+ const bothList=[...mine].filter(s=>peer.has(s)).sort();
+ const confirmBox=bothList.length?'<div class="box" style="background:var(--soft);margin:8px 0"><b>雙方皆可的重疊時段（點擊直接確認補課）：</b><div class="row" style="margin-top:6px">'+bothList.map(s=>btn(Number(s.slice(5,7))+'/'+Number(s.slice(8,10))+' '+s.slice(11),'pickBothSlot',s,'primary')).join('')+'</div></div>':'';
+ popup('補課時段協調',
+  '<p class="hint">按住拖曳或點擊格子標記你可補課的時段；灰色為已有課程衝堂。</p>'+
+  '<div class="w2mLegend"><span><i style="background:#bfe7d9"></i>我方有空</span><span><i style="background:#e5e1f7"></i>對方有空</span><span><i style="background:#136962"></i>雙方重疊（可確認）</span></div>'+
+  '<div class="w2mBar">'+btn('← 前4天','w2mPrev')+'<small>'+days[0].slice(5)+' ～ '+days[3].slice(5)+'</small>'+btn('後4天 →','w2mNext')+'</div>'+
+  '<div class="w2mGrid" id="w2mGrid">'+head+rows+'</div>'+
+  confirmBox+
+  '<div class="between" style="margin-top:10px">'+btn('清除我方選取','w2mClear')+'<div class="row">'+btn('儲存我的空檔','w2mSave','','primary')+'</div></div>'
+ );
+}
+let w2mPaint=null;
+function toggleW2mCell(cell){
+ if(!cell||cell.disabled||!w2mState)return;
+ const slot=cell.dataset.w2mSlot;
+ if(w2mPaint==='add')w2mState.mine.add(slot);else w2mState.mine.delete(slot);
+ const m=w2mState.mine.has(slot),pr=w2mState.peer.has(slot);
+ cell.className='w2mCell'+(m&&pr?' both':m?' mine':pr?' peer':'');
+ cell.textContent=m&&pr?'✓':'';
+}
+document.addEventListener('pointerdown',e=>{
+ const cell=e.target.closest('[data-w2m-slot]');if(!cell||cell.disabled||!w2mState)return;
+ e.preventDefault();w2mPaint=w2mState.mine.has(cell.dataset.w2mSlot)?'del':'add';toggleW2mCell(cell);
+});
+document.addEventListener('pointerover',e=>{
+ if(!w2mPaint)return;const cell=e.target.closest('[data-w2m-slot]');if(cell)toggleW2mCell(cell);
+});
+document.addEventListener('pointerup',()=>{w2mPaint=null});
+
+let chatPosition=null,drag=null,suppressChat=0;
+function placeChat(el,x,y){
+ const r=root.getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight;
+ const navHeight=root.querySelector('nav')?.offsetHeight||0;
+ const left=Math.max(8,Math.min(x,r.width-w-8)),top=Math.max(8,Math.min(y,r.height-navHeight-h-8));
+ Object.assign(el.style,{left:left+'px',top:top+'px',right:'auto',bottom:'auto'});return [left,top];
+}
+document.addEventListener('pointerdown',e=>{
+ const el=e.target.closest('.float');if(!el||!e.isPrimary||e.button!==0)return;
+ const r=el.getBoundingClientRect();drag={el,id:e.pointerId,x:e.clientX,y:e.clientY,dx:e.clientX-r.left,dy:e.clientY-r.top,moved:false};
+ el.setPointerCapture(e.pointerId);
+});
+document.addEventListener('pointermove',e=>{
+ if(drag?.id!==e.pointerId||(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6))return;
+ drag.moved=true;drag.el.classList.add('dragging');
+ const r=root.getBoundingClientRect();chatPosition=placeChat(drag.el,e.clientX-r.left-drag.dx,e.clientY-r.top-drag.dy);
+});
+for(const event of ['pointerup','pointercancel','lostpointercapture'])document.addEventListener(event,e=>{
+ if(drag?.id!==e.pointerId)return;
+ if(drag.moved)suppressChat=Date.now()+350;
+ drag.el.classList.remove('dragging');drag=null;
+});
+window.addEventListener('resize',()=>{const el=root.querySelector('.float');if(el&&chatPosition)placeChat(el,...chatPosition)});
+sync().catch(e=>{login();if(e.status!==401)toast(e.message)});
+</script></body></html>
