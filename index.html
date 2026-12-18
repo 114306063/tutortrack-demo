@@ -208,7 +208,7 @@ let me=null;const response=(data,status=200)=>Response.json(data,{status});
   if(users.some(x=>x.id===loginId||(x.login&&x.login.toLowerCase()===loginId.toLowerCase())))return response({error:'此帳號已被使用，請換一個帳號名稱'},400);
   if(b.role==='teacher'){
    const email=(b.schoolEmail||'').trim().toLowerCase();
-   if(!email.endsWith('.edu.tw'))return response({error:'老師註冊請使用大學學校信箱（結尾須為 .edu.tw）'},400);
+   if(b.teacherStatus?.includes('在校')&&!email.endsWith('.edu.tw'))return response({error:'在校生請使用大學學校信箱（結尾須為 .edu.tw）'},400);return response({error:'老師註冊請使用大學學校信箱（結尾須為 .edu.tw）'},400);
    if((b.verifyCode||'').trim()!=='8842')return response({error:'模擬驗證碼不正確，請輸入畫面上顯示的 8842'},400);
   }
   const newUser={id:loginId,login:loginId,password:pw,name,role:b.role==='teacher'?'teacher':'student',subject:'',rate:500,bio:'',schoolEmail:b.role==='teacher'?(b.schoolEmail||'').trim():''};
@@ -346,7 +346,7 @@ function hitBackdrop(e){
 }
 modal.addEventListener('pointerdown',e=>{backdropPress=hitBackdrop(e)});
 modal.addEventListener('click',e=>{if(backdropPress&&hitBackdrop(e))modal.close();backdropPress=false});
-function login(){root.innerHTML=signup?'<main><h2>註冊新帳號 · '+({teacher:'老師',student:'學生／家長'}[signup])+'</h2>'+(signup==='student'?hint('每位學生一個帳號，學生與家長共用。'):'')+form('register',input('name',signup==='student'?'學生姓名':'老師姓名')+input('login','帳號','','text','required minlength="3"')+input('password','密碼','','password','required minlength="8" placeholder="至少 8 個字元"')+(signup==='teacher'?input('schoolEmail','大學學校信箱（驗證身分用）','','email','required placeholder="例：114306063@g.nccu.edu.tw 或 @ntu.edu.tw"')+input('verifyCode','模擬驗證碼（請輸入下方顯示的 4 碼數字）','','text','required maxlength="4" inputmode="numeric" placeholder="輸入驗證碼"')+'<p class="hint" style="background:var(--soft);padding:6px 10px;border-radius:8px;margin-top:-6px">【Demo 模擬信箱】您的驗證碼為：<b>8842</b>（正式上線時將寄送至您的學校信箱，支援台北市各大專院校 .edu.tw）</p>':''),'下一步')+btn('返回登入','backLogin')+'</main>':'<section class="auth"><div class="wordmark"><i aria-hidden="true"></i>TutorTrack</div><p class="scope">台北市家教媒合 · 台北市大學合作規劃中</p><h1>登入</h1><form data-form="login">'+input('login','帳號','','text','required autocomplete="username"')+input('password','密碼','','password','required autocomplete="current-password"')+'<button class="primary">登入</button><p class="err" role="alert"></p></form><div class="registerLine">註冊新帳號？ '+btn('老師','signup','teacher')+btn('學生／家長','signup','student')+'</div><div class="demoBox"><b>快速體驗示範帳號</b>（免密碼，輸入後直接登入）：<br>老師：<code>t</code> ｜ 學生／家長：<code>s</code> ｜ 平台管理員：<code>a</code></div></section>'}
+function login(){root.innerHTML=signup?'<main><h2>註冊新帳號 · '+({teacher:'老師',student:'學生／家長'}[signup])+'</h2>'+(signup==='student'?hint('每位學生一個帳號，學生與家長共用。'):'')+form('register',input('name',signup==='student'?'學生姓名':'老師姓名')+input('login','帳號','','text','required minlength="3"')+input('password','密碼','','password','required minlength="8" placeholder="至少 8 個字元"')+(signup==='teacher'?select('teacherStatus','目前身分',['在校學生（使用學校信箱）','已畢業／校友（一般信箱＋上傳學歷證明）'])+input('schoolEmail','驗證信箱','','email','required placeholder="例：xxx@g.nccu.edu.tw 或一般信箱"')+input('verifyCode','模擬驗證碼（請輸入下方顯示的 4 碼數字）','','text','required maxlength="4" inputmode="numeric" placeholder="輸入驗證碼"')+'<p class="hint" style="background:var(--soft);padding:6px 10px;border-radius:8px;margin-top:-6px">【Demo 模擬信箱】您的驗證碼為：<b>8842</b>（正式上線時將寄送至您的學校信箱，支援台北市各大專院校 .edu.tw）</p>':''),'下一步')+btn('返回登入','backLogin')+'</main>':'<section class="auth"><div class="wordmark"><i aria-hidden="true"></i>TutorTrack</div><p class="scope">台北市家教媒合 · 台北市大學合作規劃中</p><h1>登入</h1><form data-form="login">'+input('login','帳號','','text','required autocomplete="username"')+input('password','密碼','','password','required autocomplete="current-password"')+'<button class="primary">登入</button><p class="err" role="alert"></p></form><div class="registerLine">註冊新帳號？ '+btn('老師','signup','teacher')+btn('學生／家長','signup','student')+'</div><div class="demoBox"><b>快速體驗示範帳號</b>（免密碼，輸入後直接登入）：<br>老師：<code>t</code> ｜ 學生／家長：<code>s</code> ｜ 平台管理員：<code>a</code></div></section>'}
 const profileDirections=d=>d.directions||[d.resumeTag].filter(Boolean);
 const profileLevels=d=>d.levels||[d.level].filter(Boolean);
 const profileSubjects=(u,d)=>d.subjects||[u.subject].filter(Boolean);
@@ -548,7 +548,32 @@ function editWindows(){
  modal.querySelector('[data-act="addWindow"]').onclick=()=>modal.querySelector('#windowsList').insertAdjacentHTML('beforeend',line({day:1,from:'18:00',to:'21:00'}));
 }
 async function reviewPanel(){
- const v=await api('reviews');const html=v.accounts.filter(u=>u.id!==state.me.id).map(u=>box('<b>'+h(u.name)+'</b> · '+h(u.role==='teacher'?'老師':'學生／家長')+(u.schoolEmail?'<br><small>學校信箱：'+h(u.schoolEmail)+'</small>':'')+'<p>'+h(u.bio||'尚無自介')+'</p>'+(state.profiles[u.id]?.proofData?'<p><small style="color:var(--accent)">已上傳證明：'+h(state.profiles[u.id].proofName||'證明檔案')+'</small> <a href="'+state.profiles[u.id].proofData+'" target="_blank" download="'+h(state.profiles[u.id].proofName||'proof')+'">點此檢視／下載</a></p>':'')+'<small>'+h(({approved:'已通過（顯示大學身分已認證）',revision:'退回修訂',suspended:'停權'})[u.decision]||'待審')+'</small>'+form('review',hidden('user',u.id)+'<label class="field">處理結果<select name="decision">'+opts([['approved','通過／恢復'],['revision','退回修訂'],['suspended','暫停帳號']])+'</select></label>'+input('reason','原因'),'儲存決定'))).join('')+'<h3>處理紀錄</h3>'+v.history.map(r=>'<p>'+h(r.name+' · '+r.reason+' · '+r.at.slice(0,10))+'</p>').join('');
+ const v=await api('reviews');const html=v.accounts.filter(u=>u.id!==state.me.id).map(u=>{
+  const d=state.profiles[u.id]||{};
+  const info=u.role==='teacher'?[
+   d.teacherStatus&&'身分：'+d.teacherStatus,
+   (d.school||d.dept)&&'學校系所：'+[d.school,d.dept,d.year].filter(Boolean).join(' '),
+   d.experience&&'家教年資：'+d.experience,
+   (d.levels?.length||d.subjects?.length)&&'授課：'+[...(d.levels||[]),...(d.subjects||[])].join(' · '),
+   d.district&&'地區：'+d.district+'（時薪 '+money(u.rate)+'）',
+   d.cases&&'經歷：'+d.cases
+  ].filter(Boolean).join('<br>'):[
+   '刊登狀態：'+(d.listing||'開放媒合'),
+   d.headline&&'徵師標題：'+d.headline,
+   '年段科目：'+[d.level,d.year,u.subject].filter(Boolean).join(' · '),
+   (d.district||d.mode)&&'地點方式：'+[d.district,d.mode].filter(Boolean).join(' · '),
+   '每小時預算：'+money(u.rate),
+   (d.day||d.time)&&'偏好時段：'+[d.day,d.time].filter(Boolean).join(' '),
+   d.progressNote&&'學習現況：'+d.progressNote
+  ].filter(Boolean).join('<br>');
+  return box('<b>'+h(u.name)+'</b> · '+h(u.role==='teacher'?'老師':'學生／家長')+
+   (u.schoolEmail?'<br><small>信箱：'+h(u.schoolEmail)+'</small>':'')+
+   (info?'<p style="font-size:14px;background:var(--tint);padding:8px 10px;border-radius:8px;margin:8px 0">'+info+'</p>':'')+
+   '<p>自介：'+h(u.bio||'尚未填寫')+'</p>'+
+   (u.role==='teacher'?(d.proofData?'<p><small style="color:var(--accent)">✓ 已上傳證明：'+h(d.proofName||'證明檔案')+'</small> <a href="'+d.proofData+'" target="_blank" download="'+h(d.proofName||'proof')+'">檢視／下載</a></p>':'<p><small style="color:#8b481d">尚未上傳證明檔案</small></p>'):'')+
+   '<small>狀態：'+h(({approved:u.role==='teacher'?'✓ 已通過（顯示大學身分已認證）':'正常',revision:'退回修訂',suspended:'停權'})[u.decision]||(u.role==='teacher'?'待審核':'正常'))+'</small>'+
+   form('review',hidden('user',u.id)+'<label class="field">處理結果<select name="decision">'+opts([['approved','通過／恢復'],['revision','退回修訂'],['suspended','暫停帳號']])+'</select></label>'+input('reason','審核備註／原因'),'儲存決定'));
+ }).join('')+'<h3>處理紀錄</h3>'+v.history.map(r=>'<p>'+h(r.name+' · '+r.reason+' · '+r.at.slice(0,10))+'</p>').join('');
  const main=root.querySelector('#adminMain');if(main)main.innerHTML=html;else popup('平台審核',html);
 }
 let chatTimer,chatGeneration=0,chatOrigin='match',originScroll=0;
