@@ -325,7 +325,7 @@ function hitBackdrop(e){
 }
 modal.addEventListener('pointerdown',e=>{backdropPress=hitBackdrop(e)});
 modal.addEventListener('click',e=>{if(backdropPress&&hitBackdrop(e))modal.close();backdropPress=false});
-function login(){root.innerHTML=signup?'<main><h2>註冊新帳號 · '+({teacher:'老師',student:'學生／家長'}[signup])+'</h2>'+(signup==='student'?hint('每位學生一個帳號，學生與家長共用。'):'')+form('register',input('name',signup==='student'?'學生姓名':'老師姓名')+input('login','帳號','','text','required minlength="3"')+input('password','密碼','','password','required minlength="8" placeholder="至少 8 個字元"'),'下一步')+btn('返回登入','backLogin')+'</main>':'<section class="auth"><div class="wordmark"><i aria-hidden="true"></i>TutorTrack</div><p class="scope">台北市家教媒合 · 台北市大學合作規劃中</p><h1>登入</h1><form data-form="login">'+input('login','帳號','','text','required autocomplete="username"')+input('password','密碼','','password','required autocomplete="current-password"')+'<button class="primary">登入</button><p class="err" role="alert"></p></form><div class="registerLine">註冊新帳號？ '+btn('老師','signup','teacher')+btn('學生／家長','signup','student')+'</div></section>'}
+function login(){root.innerHTML=signup?'<main><h2>註冊新帳號 · '+({teacher:'老師',student:'學生／家長'}[signup])+'</h2>'+(signup==='student'?hint('每位學生一個帳號，學生與家長共用。'):'')+form('register',input('name',signup==='student'?'學生姓名':'老師姓名')+input('login','帳號','','text','required minlength="3"')+input('password','密碼','','password','required minlength="8" placeholder="至少 8 個字元"')+(signup==='teacher'?input('nccuEmail','政大信箱（驗證身分用）','','email','required placeholder="例：114306063@g.nccu.edu.tw"')+input('verifyCode','模擬驗證碼（請輸入下方顯示的 4 碼數字）','','text','required maxlength="4" inputmode="numeric" placeholder="輸入驗證碼"')+'<p class="hint" style="background:var(--soft);padding:6px 10px;border-radius:8px;margin-top:-6px">【Demo 模擬信箱】您的驗證碼為：<b>8842</b>（正式上線時將寄送至您的政大信箱）</p>':''),'下一步')+btn('返回登入','backLogin')+'</main>':'<section class="auth"><div class="wordmark"><i aria-hidden="true"></i>TutorTrack</div><p class="scope">台北市家教媒合 · 台北市大學合作規劃中</p><h1>登入</h1><form data-form="login">'+input('login','帳號','','text','required autocomplete="username"')+input('password','密碼','','password','required autocomplete="current-password"')+'<button class="primary">登入</button><p class="err" role="alert"></p></form><div class="registerLine">註冊新帳號？ '+btn('老師','signup','teacher')+btn('學生／家長','signup','student')+'</div></section>'}
 const profileDirections=d=>d.directions||[d.resumeTag].filter(Boolean);
 const profileLevels=d=>d.levels||[d.level].filter(Boolean);
 const profileSubjects=(u,d)=>d.subjects||[u.subject].filter(Boolean);
@@ -347,7 +347,7 @@ function resume(){
  const levels=profileLevels(d),subjects=profileSubjects(u,d);
  const subject=(t?choices('levels','可教年段',groups[0],levels)+choices('subjects','教授科目',[...new Set([...groups[1],...subjects])],subjects):pick('level','學生年段',groups[0])+select('year','學生年級',['',...(gradeMap[d.level]||[])],d.year||'')+select('subject','徵求科目',[...new Set([...subjects,...groups[1]])],u.subject))+choices('directions',t?'教學方向':'學習需求',groups[7],profileDirections(d));
  const rates=input('rate',t?'基本時薪（元）':'每小時預算（元）',u.rate,'number','required min="0" max="1000000"')+(t?hint('勾選可教年段後即可設定該年段的時薪。留白會使用基本時薪。')+groups[0].map(level=>'<div data-rate-level="'+level+'">'+input('rate_'+level,level+'時薪（元）',d.levelRates?.[level]??'','number','min="0" max="1000000" step="1" '+(levels.includes(level)?'':'disabled'))+'</div>').join(''):'');
- const background=t?pick('experience','家教年資',['初次接案','未滿一年','1～2 年','3～5 年','6 年以上'])+area('cases','教學經歷與帶過的學生（請省略學生姓名）',d.cases)+area('materials','教材、證照或相關成績（選填）',d.materials):area('progressNote','目前教材、進度與學習困難',d.progressNote);
+ const background=t?pick('experience','家教年資',['初次接案','未滿一年','1～2 年','3～5 年','6 年以上'])+area('cases','教學經歷與帶過的學生（請省略學生姓名）',d.cases)+area('materials','教材、證照或相關成績（選填）',d.materials)+'<label class="field">上傳在學證明／履歷（圖片或 PDF，限 1MB 內）<input type="file" id="proof-upload" accept="image/*,.pdf">'+(d.proofData?'<small style="color:var(--accent)">✓ 已上傳：'+h(d.proofName||'證明檔案')+'（重新選擇可覆蓋）</small>':'<small>上傳後將交由平台管理員審核，通過即顯示「政大已認證」徽章。</small>')+'</label>':area('progressNote','目前教材、進度與學習困難',d.progressNote);
  const conditions='<input type="hidden" name="place" value="台北市">'+pick('district','上課地點（台北市）',taipeiDistricts)+short('landmark','鄰近車站或地標（選填）')+pick('mode','上課方式',groups[4])+pick('day','偏好星期',groups[2])+pick('time','偏好時段',groups[5])+short('timeNote','其他可約時段（選填）')+pick('frequency','上課頻率偏好',['每週','每兩週','每月','單次','可討論'])+input('duration','每次上課時數',d.duration||(t?'':1.5),'number','min="0.25" max="24" step=".25"')+pick('urgency',t?'可開始授課時間':'希望開始上課時間',groups[6])+rates+pick('trial','試教偏好',['可討論','付費試教','免費試教','不安排試教'])+(t?area('payInfo','收款資訊（配對後才會顯示給學生，例：銀行代碼與帳號）',d.payInfo):'');
  return form('profile',section('媒合設定',select('listing','刊登狀態',['開放媒合','暫停媒合'],d.incomplete?'開放媒合':(d.listing||'開放媒合'))+hint('暫停後，其他人無法在媒合頁找到你。已配對的課程與對話仍可使用。'))+section(t?'教師基本資料':'學生／家長共用資料',identity+short('headline',t?'履歷標題（選填）':'徵師標題（選填）')+subject)+section(t?'教學履歷':'學習需求',background+area('bio',t?'教學方式與理念':'學習目標與期望教學方式',u.bio))+section('上課條件',conditions),'儲存');
 }
@@ -907,5 +907,19 @@ for(const event of ['pointerup','pointercancel','lostpointercapture'])document.a
  drag.el.classList.remove('dragging');drag=null;
 });
 window.addEventListener('resize',()=>{const el=root.querySelector('.float');if(el&&chatPosition)placeChat(el,...chatPosition)});
+document.addEventListener('change',e=>{
+ if(e.target.id!=='proof-upload')return;
+ const file=e.target.files[0];if(!file)return;
+ if(file.size>1024*1024){toast('檔案太大囉！請選擇 1 MB 以下的圖片或 PDF');e.target.value='';return;}
+ const reader=new FileReader();
+ reader.onload=()=>{
+  const meId=state.me.id;
+  if(!state.profiles[meId])state.profiles[meId]={};
+  state.profiles[meId].proofData=reader.result;
+  state.profiles[meId].proofName=file.name;
+  toast('已暫存「'+file.name+'」，記得按最下方「儲存」！');
+ };
+ reader.readAsDataURL(file);
+}); 
 sync().catch(e=>{login();if(e.status!==401)toast(e.message)});
 </script></body></html>
