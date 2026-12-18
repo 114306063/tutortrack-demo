@@ -1,4 +1,9 @@
 <!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Tutor Track</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#136962">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 <style>
 :root{--ink:#1b3044;--muted:#526978;--line:#d5e0e5;--accent:#126c70;--soft:#e3f2ef;--paper:#fff;--tint:#f4f8f8}
 *{box-sizing:border-box}body{margin:0;background:#e9eff1;color:var(--ink);font:16px/1.55 "Inter",-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;background:white;border:1px solid var(--line);border-radius:9px;color:var(--accent);padding:7px 12px;font-weight:600}button:hover{background:var(--soft)}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #78bfc3;outline-offset:2px}button:disabled{opacity:.55}
@@ -99,8 +104,17 @@ button:active:not(:disabled){transform:scale(.98)}
 @media(min-width:1160px){
  .matchGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
-
+.verifiedBadge{display:inline-flex;align-items:center;gap:3px;background:#def1e7;color:#0e5c52;border:1px solid #88c9b4;padding:1px 7px;border-radius:20px;font-size:11px;font-weight:700;margin-left:4px;white-space:nowrap}
+.demoBox{background:#f1f5f3;border:1px dashed #9cb5b0;border-radius:10px;padding:10px 12px;margin-top:16px;font-size:13px;color:var(--muted)}
+.demoBox b{color:var(--ink)}
+body:not(.showDemoToolbar) .previewToolbar{display:none!important}
+body:not(.showDemoToolbar) #root{max-height:none;height:100dvh;margin:0 auto}
+@media(min-width:501px){body:not(.showDemoToolbar) #root{height:min(850px,96dvh);margin:max(0px,calc((100dvh - 850px)/2)) auto 0}}
 </style><body class="previewMode"><aside class="previewToolbar" aria-label="選擇示範身分"><span>範例預覽</span><button type="button" data-preview-role="t" aria-pressed="false" onclick="tourRole('t')">老師端</button><button type="button" data-preview-role="s" aria-pressed="false" onclick="tourRole('s')">學生／家長端</button><button type="button" data-preview-role="a" aria-pressed="false" onclick="tourRole('a')">平台管理者端</button></aside><div id="root"></div><dialog id="modal"></dialog><output id="notice" role="status"></output><script>(function tour(){
+ if(new URLSearchParams(location.search).has('demo'))document.body.classList.add('showDemoToolbar');
+ const STORE_KEY='tutortrack_v1_state';
+ const saveStore=()=>{try{localStorage.setItem(STORE_KEY,JSON.stringify({users,profiles,pairs,lessons,messages,makeups,windows,reviews,decisions}))}catch(e){console.warn('儲存空間已滿',e)}};
+ window.resetDemoData=()=>{if(confirm('確定要重設所有示範資料並清除瀏覽器存檔嗎？')){localStorage.removeItem(STORE_KEY);location.reload()}};
  const users=[],profiles={};
  function sample(id,name,role,subject,level,district,mode,day,time,rate,bio){
   users.push({id,name,role,subject,rate,bio});
