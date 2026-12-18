@@ -208,7 +208,8 @@ let me=null;const response=(data,status=200)=>Response.json(data,{status});
   if(users.some(x=>x.id===loginId||(x.login&&x.login.toLowerCase()===loginId.toLowerCase())))return response({error:'此帳號已被使用，請換一個帳號名稱'},400);
   if(b.role==='teacher'){
    const email=(b.schoolEmail||'').trim().toLowerCase();
-   if(b.teacherStatus?.includes('在校')&&!email.endsWith('.edu.tw'))return response({error:'在校生請使用大學學校信箱（結尾須為 .edu.tw）'},400);return response({error:'老師註冊請使用大學學校信箱（結尾須為 .edu.tw）'},400);
+   const isStudent=!b.teacherStatus||b.teacherStatus.includes('在校');
+   if(isStudent&&!email.endsWith('.edu.tw'))return response({error:'在校生請使用大學學校信箱（結尾須為 .edu.tw）'},400);
    if((b.verifyCode||'').trim()!=='8842')return response({error:'模擬驗證碼不正確，請輸入畫面上顯示的 8842'},400);
   }
   const newUser={id:loginId,login:loginId,password:pw,name,role:b.role==='teacher'?'teacher':'student',subject:'',rate:500,bio:'',schoolEmail:b.role==='teacher'?(b.schoolEmail||'').trim():''};
