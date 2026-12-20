@@ -549,30 +549,15 @@ function editWindows(){
  modal.querySelector('[data-act="addWindow"]').onclick=()=>modal.querySelector('#windowsList').insertAdjacentHTML('beforeend',line({day:1,from:'18:00',to:'21:00'}));
 }
 async function reviewPanel(){
- const v=await api('reviews');const html=v.accounts.filter(u=>u.id!==state.me.id).map(u=>{
+ const v=await api('reviews');
+ window._adminAccounts=v.accounts;
+ const html=v.accounts.filter(u=>u.id!==state.me.id).map(u=>{
   const d=state.profiles[u.id]||{};
-  const info=u.role==='teacher'?[
-   d.teacherStatus&&'身分：'+d.teacherStatus,
-   (d.school||d.dept)&&'學校系所：'+[d.school,d.dept,d.year].filter(Boolean).join(' '),
-   d.experience&&'家教年資：'+d.experience,
-   (d.levels?.length||d.subjects?.length)&&'授課：'+[...(d.levels||[]),...(d.subjects||[])].join(' · '),
-   d.district&&'地區：'+d.district+'（時薪 '+money(u.rate)+'）',
-   d.cases&&'經歷：'+d.cases
-  ].filter(Boolean).join('<br>'):[
-   '刊登狀態：'+(d.listing||'開放媒合'),
-   d.headline&&'徵師標題：'+d.headline,
-   '年段科目：'+[d.level,d.year,u.subject].filter(Boolean).join(' · '),
-   (d.district||d.mode)&&'地點方式：'+[d.district,d.mode].filter(Boolean).join(' · '),
-   '每小時預算：'+money(u.rate),
-   (d.day||d.time)&&'偏好時段：'+[d.day,d.time].filter(Boolean).join(' '),
-   d.progressNote&&'學習現況：'+d.progressNote
-  ].filter(Boolean).join('<br>');
-  return box('<b>'+h(u.name)+'</b> · '+h(u.role==='teacher'?'老師':'學生／家長')+
-   (u.schoolEmail?'<br><small>信箱：'+h(u.schoolEmail)+'</small>':'')+
-   (info?'<p style="font-size:14px;background:var(--tint);padding:8px 10px;border-radius:8px;margin:8px 0">'+info+'</p>':'')+
-   '<p>自介：'+h(u.bio||'尚未填寫')+'</p>'+
-   (u.role==='teacher'?(d.proofData?'<p><small style="color:var(--accent)">✓ 已上傳證明：'+h(d.proofName||'證明檔案')+'</small> <a href="'+d.proofData+'" target="_blank" download="'+h(d.proofName||'proof')+'">檢視／下載</a></p>':'<p><small style="color:#8b481d">尚未上傳證明檔案</small></p>'):'')+
-   '<small>狀態：'+h(({approved:u.role==='teacher'?'✓ 已通過（顯示大學身分已認證）':'正常',revision:'退回修訂',suspended:'停權'})[u.decision]||(u.role==='teacher'?'待審核':'正常'))+'</small>'+
+  const statusText=({approved:u.role==='teacher'?'✓ 已認證':'正常',revision:'退回修訂',suspended:'停權'})[u.decision]||(u.role==='teacher'?'待審核':'正常');
+  return box('<div class="between"><div><b>'+h(u.name)+'</b> · '+h(u.role==='teacher'?'老師':'學生／家長')+
+   (u.schoolEmail?'<br><small>'+h(u.schoolEmail)+'</small>':'')+
+   '<br><small>狀態：<b>'+h(statusText)+'</b>'+(u.role==='teacher'?(d.proofData?' · <span style="color:var(--accent)">✓ 已附證明</span>':' · <span style="color:#8b481d">未附證明</span>'):'')+'</small></div>'+
+   btn('檢視完整資料','adminView',u.id)+'</div>'+
    form('review',hidden('user',u.id)+'<label class="field">處理結果<select name="decision">'+opts([['approved','通過／恢復'],['revision','退回修訂'],['suspended','暫停帳號']])+'</select></label>'+input('reason','審核備註／原因'),'儲存決定'));
  }).join('')+'<h3>處理紀錄</h3>'+v.history.map(r=>'<p>'+h(r.name+' · '+r.reason+' · '+r.at.slice(0,10))+'</p>').join('');
  const main=root.querySelector('#adminMain');if(main)main.innerHTML=html;else popup('平台審核',html);
@@ -782,6 +767,12 @@ if(a==='billPrev'||a==='billNext'){
  billingMonth=today(new Date(y,m-1+(a==='billPrev'?-1:1),1)).slice(0,7);return render();
 }
 if(a==='reviewPanel')return await reviewPanel();
+if(a==='adminView'){
+ const u=(window._adminAccounts||[]).find(x=>x.id===id);if(!u)return;
+ const d=state.profiles[id]||{};
+ const proof=u.role==='teacher'?(d.proofData?box('<h3>學歷／在學證明</h3><p><small style="color:var(--accent)">✓ 已上傳：'+h(d.proofName||'證明檔案')+'</small></p><a href="'+d.proofData+'" target="_blank" download="'+h(d.proofName||'proof')+'">點此檢視／下載檔案</a>'):box('<h3>學歷／在學證明</h3>'+hint('尚未上傳證明檔案。'))):'';
+ return popup(u.name+' · 完整資料',profileDetails(u,d)+proof);
+}
 if(a==='leave'){const l=lesson(id);return popup('確認請假',form('leave',hidden('lesson',id)+hidden('pair',l.pair)+'<p>'+h(l.title+' · '+l.start.replace('T',' '))+'</p>','送出請假並選補課時間'))}
 if(a==='attendance'){const l=lesson(id),minutes=(Date.parse(l.end+'Z')-Date.parse(l.start+'Z'))/60000;
 return popup('出勤與實上時數',form('attend',hidden('lesson',id)+hidden('pair',l.pair)+'<label class="field">出勤<select name="kind">'+opts([['attended','出席'],['absent','缺席']])+'</select></label>'+input('minutes','實上分鐘（缺席以 0 計）',l.minutes||minutes,'number','required min="0" max="1440"')+input('rate','每小時費率（元）',l.hourly??Math.round(l.fee*60/minutes),'number','required min="0" max="1000000"'),'登記'))}
@@ -869,6 +860,7 @@ if(a==='profile'){
  if(!taipeiDistricts.includes(b.district))throw Error('請選擇台北市的行政區。');
  b.directions=new FormData(f).getAll('directions');b.resumeTag=b.directions[0]||'';
  b.rate=Number(b.rate);
+ if(state.profiles[state.me.id]?.proofData){b.proofData=state.profiles[state.me.id].proofData;b.proofName=state.profiles[state.me.id].proofName;}
  if(teach()){
   const values=new FormData(f);
   b.levels=values.getAll('levels');b.subjects=values.getAll('subjects');
