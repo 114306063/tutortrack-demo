@@ -1,5 +1,5 @@
-const CACHE = 'tutortrack-v1';
-const ASSETS = ['/tutortrack-demo/', '/tutortrack-demo/index.html', '/tutortrack-demo/manifest.json'];
+const CACHE = 'tutortrack-v2';
+const ASSETS = ['/tutortrack-demo/', '/tutortrack-demo/index.html', '/tutortrack-demo/manifest.json', '/tutortrack-demo/icon-192.png', '/tutortrack-demo/icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));

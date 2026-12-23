@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Tutor Track</title>
-<link rel="manifest" href="manifest.json">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" type="image/png" href="icon-192.png">
 <meta name="theme-color" content="#136962">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -188,11 +188,12 @@ try{
  }
 }catch(e){}
 let me=null;const response=(data,status=200)=>Response.json(data,{status});
+ try{const sid=localStorage.getItem('tutortrack_session');if(sid)me=sid==='a'?{id:'a',name:'平台管理員',role:'admin'}:users.find(u=>u.id===sid)||null}catch(e){}
  window.tourRole=async id=>{
  for(const button of document.querySelectorAll?.('[data-preview-role]')||[])button.setAttribute('aria-pressed',button.dataset.previewRole===id);
  me=id==='a'?{id:'a',name:'平台管理員',role:'admin'}:users.find(u=>u.id===id);if(modal.open)modal.close();stopChat();room='';page='match';signup='';date=taipeiToday();month=date.slice(0,7);billingMonth=month;filters.clear();keyword='';feeSort='';rateBounds={min:'',max:''};await sync()};
  window.fetch=async(url,options={})=>{
- const a=url.replace('/api/',''),b=JSON.parse(options.body||'{}');if(a==='logout'){me=null;return response({})}
+ const a=url.replace('/api/',''),b=JSON.parse(options.body||'{}');if(a==='logout'){me=null;try{localStorage.removeItem('tutortrack_session')}catch(e){}return response({})}if(me)try{localStorage.setItem('tutortrack_session',me.id)}catch(e){}
  if(a==='login'){
   const acc=(b.login||'').trim().toLowerCase();
   if(acc==='a'||acc==='admin'){me={id:'a',name:'平台管理員',role:'admin'};return response({ok:true});}
@@ -822,8 +823,9 @@ if(a==='resetDemo')return window.resetDemoData();
 if(a==='logout'){await api(a,{});clearInterval(navTimer);navRevision++;state=null;room='';signup='';page='match';filters.clear();keyword='';feeSort='';rateBounds={min:'',max:''};return login()}
 if(a==='w2mPrev'&&w2mState)return openSchedule(w2mState.lesson,Math.max(0,w2mState.offset-4));
 if(a==='w2mNext'&&w2mState)return openSchedule(w2mState.lesson,w2mState.offset+4);
+if(a==='w2mJump'&&w2mState)return openSchedule(w2mState.lesson,Math.max(0,Math.round((Date.parse(id+'T00:00:00Z')-Date.parse(taipeiToday()+'T00:00:00Z'))/864e5)));
 if(a==='w2mClear'&&w2mState){w2mState.mine.clear();return openSchedule(w2mState.lesson,w2mState.offset)}
-if(a==='w2mSave'&&w2mState){await api('makeupW2m',{lesson:w2mState.lesson,pair:lesson(w2mState.lesson).pair,slots:[...w2mState.mine].sort()});modal.close();await sync();return toast('已儲存你的可補課時段')}
+if(a==='w2mSave'&&w2mState){await api('makeupW2m',{lesson:w2mState.lesson,pair:lesson(w2mState.lesson).pair,slots:[...w2mState.mine].sort()});await sync();toast('已儲存你的可補課時段');return openSchedule(w2mState.lesson,w2mState.offset)}
 if(a==='pickBothSlot'&&w2mState){await api('makeup',{lesson:w2mState.lesson,pair:lesson(w2mState.lesson).pair,start:id});modal.close();await sync();return toast('已確認補課並寫入行事曆')}
 if(a==='accept'||a==='decline')await api(a,{pair:id});else if(a==='confirmMakeup')await api(a,{pair:lesson(id).pair,lesson:id});
 if(modal.open)modal.close();await sync();toast('已更新')
@@ -876,13 +878,14 @@ if(a==='review')return await reviewPanel();if(a==='register')page='resume';if(a=
 if(modal.open)modal.close();await sync();if(a==='leave'){toast('已請假，請選擇補課時間');return await openSchedule(b.lesson)}if(!['login','register'].includes(a))toast(a==='lesson'?'已新增 '+b.count+' 堂課':a==='code'?'已透過邀請碼建立正式師生關係！':'已儲存')
 }catch(err){f.querySelector('.err').textContent=err.message}finally{button.disabled=false}});
 let w2mState=null;
-function openSchedule(id,offset=0){
+function openSchedule(id,offset=null){
  const l=lesson(id),p=pair(l.pair),meId=state.child?.id||state.me.id,peerId=p.teacher===meId?p.student:p.teacher;
  const q=state.makeups.find(m=>m.lesson===id)||{w2m:{}};
  const mine=new Set(w2mState?.lesson===id?w2mState.mine:(q.w2m?.[meId]||[]));
  const peer=new Set(q.w2m?.[peerId]||[]);
+ const base=new Date(taipeiToday()+'T00:00:00Z'),dayOff=d=>Math.round((Date.parse(d.slice(0,10)+'T00:00:00Z')-base)/864e5);
+ if(offset==null){const ds=[...peer,...mine].map(dayOff).filter(n=>n>=0);offset=ds.length?Math.min(...ds):0}
  w2mState={lesson:id,offset,mine,peer};
- const base=new Date(taipeiToday()+'T00:00:00Z');
  const days=Array.from({length:4},(_,i)=>{const d=new Date(base);d.setUTCDate(base.getUTCDate()+offset+i);return d.toISOString().slice(0,10)});
  const hours=Array.from({length:13},(_,i)=>String(9+i).padStart(2,'0')+':00');
  const isBusy=(slot)=>{
@@ -896,11 +899,14 @@ function openSchedule(id,offset=0){
   return '<button type="button" class="'+cls+'" data-w2m-slot="'+slot+'" '+(busy?'disabled':'')+'>'+(m&&pr?'✓':'')+'</button>';
  }).join('')).join('');
  const bothList=[...mine].filter(s=>peer.has(s)).sort();
+ const fmtSlot=s=>Number(s.slice(5,7))+'/'+Number(s.slice(8,10))+' '+s.slice(11);
+ const chips=set=>[...set].sort().map(s=>btn(fmtSlot(s),'w2mJump',s.slice(0,10),'plain')).join('')||'<small>尚未選擇</small>';
+ const summaryBox='<div class="box" style="margin:6px 0"><small>對方已選 '+peer.size+' 格（點時間可跳到該日）</small><div class="row" style="margin:4px 0">'+chips(peer)+'</div><small>我方已選 '+mine.size+' 格</small></div>';
  const confirmBox=bothList.length?'<div class="box" style="background:var(--soft);margin:8px 0"><b>雙方皆可的重疊時段（點擊直接確認補課）：</b><div class="row" style="margin-top:6px">'+bothList.map(s=>btn(Number(s.slice(5,7))+'/'+Number(s.slice(8,10))+' '+s.slice(11),'pickBothSlot',s,'primary')).join('')+'</div></div>':'';
  popup('補課時段協調',
   '<p class="hint">按住拖曳或點擊格子標記你可補課的時段；灰色為已有課程衝堂。</p>'+
   '<div class="w2mLegend"><span><i style="background:#bfe7d9"></i>我方有空</span><span><i style="background:#e5e1f7"></i>對方有空</span><span><i style="background:#136962"></i>雙方重疊（可確認）</span></div>'+
-  '<div class="w2mBar">'+btn('← 前4天','w2mPrev')+'<small>'+days[0].slice(5)+' ～ '+days[3].slice(5)+'</small>'+btn('後4天 →','w2mNext')+'</div>'+
+  summaryBox+'<div class="w2mBar">'+btn('← 前4天','w2mPrev')+'<small>'+days[0].slice(5)+' ～ '+days[3].slice(5)+'</small>'+btn('後4天 →','w2mNext')+'</div>'+
   '<div class="w2mGrid" id="w2mGrid">'+head+rows+'</div>'+
   confirmBox+
   '<div class="between" style="margin-top:10px">'+btn('清除我方選取','w2mClear')+'<div class="row">'+btn('儲存我的空檔','w2mSave','','primary')+'</div></div>'
